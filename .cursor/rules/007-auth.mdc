@@ -1,0 +1,306 @@
+---
+alwaysApply: true
+---
+
+---
+description: Reglas para Auth.js v5, Google OAuth corporativo, sesiones y protección de rutas.
+globs: ["**/auth/**", "**/middleware*", "**/*.config.ts"]
+alwaysApply: false
+---
+
+# 007 — AUTENTICACIÓN CON AUTH.JS v5 + GOOGLE OAUTH
+
+## Configuración de Auth.js
+
+```typescript
+// src/lib/auth/auth.config.ts
+
+import NextAuth from 'next-auth';
+import Google from 'next-auth/providers/google';
+import { PrismaAdapter } from '@auth/prisma-adapter';
+import { prisma } from '@/lib/db/prisma';
+import { env } from '@/lib/env';
+
+export const { auth, handlers, signIn, signOut } = NextAuth({
+  adapter: PrismaAdapter(prisma),
+
+  providers: [
+    Google({
+      clientId:     env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
+      // Restricción de dominio corporativo (opcional pero recomendado)
+      authorization: {
+        params: {
+          hd: env.GOOGLE_ALLOWED_DOMAIN, // solo permite @empresa.com
+        },
+      },
+    }),
+  ],
+
+  session: {
+    strategy: 'database',       // sesiones en SQL Server via Prisma
+    maxAge: 8 * 60 * 60,        // 8 horas (jornada laboral)
+    updateAge: 60 * 60,         // renovar cada hora si hay actividad
+  },
+
+  pages: {
+    signIn:  '/login',          // página de login personalizada
+    error:   '/login?error=1',  // redirigir errores al login
+  },
+
+  callbacks: {
+    // Agregar role y id al token de sesión
+    async session({ session, user }) {
+      if (session.user) {
+        session.user.id   = user.id;
+        session.user.role = user.role as UserRole;
+      }
+      return session;
+    },
+
+    // Bloquear cuentas inactivas
+    async signIn({ user }) {
+      if (!user.email) return false;
+
+      const dbUser = await prisma.user.findUnique({
+        where: { email: user.email },
+        select: { isActive: true },
+      });
+
+      // Si el usuario existe y está inactivo, bloquear acceso
+      if (dbUser && !dbUser.isActive) return false;
+
+      return true;
+    },
+  },
+
+  // Solo para desarrollo: logs de debug
+  debug: env.NODE_ENV === 'development',
+});
+```
+
+## Extensión de tipos de sesión
+
+```typescript
+// src/types/next-auth.d.ts
+// Extender los tipos de Auth.js para incluir campos personalizados
+
+import type { DefaultSession } from 'next-auth';
+
+declare module 'next-auth' {
+  interface Session {
+    user: {
+      id:   string;
+      role: 'ADMIN' | 'USER' | 'VIEWER';
+    } & DefaultSession['user'];
+  }
+}
+```
+
+## Middleware — Protección de rutas
+
+```typescript
+// src/middleware.ts
+// Este archivo corre en el Edge Runtime (muy rápido, antes de renderizar)
+
+import { auth } from '@/lib/auth/auth.config';
+import createIntlMiddleware from 'next-intl/middleware';
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+
+// Rutas que requieren autenticación
+const PROTECTED_ROUTES = ['/dashboard', '/admin', '/profile', '/settings'];
+
+// Rutas solo para no autenticados
+const PUBLIC_ONLY_ROUTES = ['/login'];
+
+const intlMiddleware = createIntlMiddleware({
+  locales:       ['es', 'en'],
+  defaultLocale: 'es',
+  localePrefix:  'always',      // /es/dashboard, /en/dashboard
+});
+
+export default auth((req: NextRequest & { auth: Session | null }) => {
+  const { pathname } = req.nextUrl;
+  const isAuthenticated = !!req.auth;
+
+  // Extraer el pathname sin el prefijo de locale para comparar rutas
+  const pathnameWithoutLocale = pathname.replace(/^\/(es|en)/, '') || '/';
+
+  const isProtected   = PROTECTED_ROUTES.some(r => pathnameWithoutLocale.startsWith(r));
+  const isPublicOnly  = PUBLIC_ONLY_ROUTES.some(r => pathnameWithoutLocale.startsWith(r));
+
+  // Redirigir a login si ruta protegida y no autenticado
+  if (isProtected && !isAuthenticated) {
+    const loginUrl = new URL(`/es/login`, req.url);
+    loginUrl.searchParams.set('callbackUrl', pathname); // recordar a dónde volver
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // Redirigir a dashboard si ya autenticado intenta ir al login
+  if (isPublicOnly && isAuthenticated) {
+    return NextResponse.redirect(new URL('/es/dashboard', req.url));
+  }
+
+  return intlMiddleware(req);
+});
+
+export const config = {
+  // Aplicar middleware a todo excepto archivos estáticos y API
+  matcher: [
+    '/((?!api|_next/static|_next/image|favicon.ico|robots.txt).*)',
+  ],
+};
+```
+
+## Uso de sesión en componentes
+
+```typescript
+// ✅ En Server Components — llamada directa, sin hook
+import { auth } from '@/lib/auth/auth.config';
+import { redirect } from 'next/navigation';
+
+export default async function DashboardPage() {
+  const session = await auth();
+  if (!session) redirect('/login');          // doble verificación (además del middleware)
+
+  return <Dashboard user={session.user} />;
+}
+
+// ✅ Solo admin — verificar rol en el servidor
+export default async function AdminPage() {
+  const session = await auth();
+  if (!session)              redirect('/login');
+  if (session.user.role !== 'ADMIN') redirect('/dashboard'); // forbidden
+
+  return <AdminPanel />;
+}
+```
+
+```tsx
+// ✅ En Client Components — usar hook de sesión
+'use client';
+import { useSession } from 'next-auth/react';
+
+export function UserMenu() {
+  const { data: session, status } = useSession();
+
+  if (status === 'loading') return <Skeleton />;
+  if (!session) return null;
+
+  return (
+    <div>
+      <img src={session.user.image ?? ''} alt={session.user.name ?? ''} />
+      <span>{session.user.name}</span>
+    </div>
+  );
+}
+```
+
+## Botones de Sign In / Sign Out
+
+```tsx
+// src/components/features/auth/GoogleSignInButton.tsx
+import { signIn } from '@/lib/auth/auth.config';
+import { images } from '@/constants/assets';
+import { getTranslations } from 'next-intl/server';
+
+export async function GoogleSignInButton() {
+  const t = await getTranslations('auth');
+
+  return (
+    <form
+      action={async () => {
+        'use server';
+        await signIn('google', { redirectTo: '/dashboard' });
+      }}
+    >
+      <button
+        type="submit"
+        className="flex min-h-[44px] w-full items-center justify-center gap-3
+                   rounded-md border border-border bg-background px-4 py-2
+                   text-sm font-medium text-foreground
+                   transition-colors hover:bg-surface-alt
+                   focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        <img src={images.icons.google} alt="" aria-hidden="true" width={18} height={18} />
+        {t('signInWithGoogle')}
+      </button>
+    </form>
+  );
+}
+
+// src/components/features/auth/SignOutButton.tsx
+import { signOut } from '@/lib/auth/auth.config';
+
+export async function SignOutButton({ children }: { children: React.ReactNode }) {
+  return (
+    <form
+      action={async () => {
+        'use server';
+        await signOut({ redirectTo: '/login' });
+      }}
+    >
+      <button type="submit">{children}</button>
+    </form>
+  );
+}
+```
+
+## Variables de entorno requeridas
+
+```bash
+# Auth.js
+NEXTAUTH_URL="https://mi-app.com"           # URL base de la app
+NEXTAUTH_SECRET="min-32-chars-random"       # openssl rand -base64 32
+
+# Google OAuth (Google Cloud Console)
+GOOGLE_CLIENT_ID="xxx.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET="GOCSPX-xxx"
+GOOGLE_ALLOWED_DOMAIN="empresa.com"         # restringir a dominio corporativo
+```
+
+## Seguridad adicional
+
+```typescript
+// Rate limiting en la ruta de auth (prevenir fuerza bruta)
+// src/app/api/auth/[...nextauth]/route.ts
+
+import { handlers } from '@/lib/auth/auth.config';
+import { NextRequest, NextResponse } from 'next/server';
+
+// Límite simple de intentos por IP
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+const MAX_ATTEMPTS = 10;
+const WINDOW_MS = 15 * 60 * 1000; // 15 minutos
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = loginAttempts.get(ip);
+
+  if (!entry || now > entry.resetAt) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    return true;
+  }
+
+  if (entry.count >= MAX_ATTEMPTS) return false;
+
+  entry.count++;
+  return true;
+}
+
+export async function GET(req: NextRequest) {
+  return handlers.GET(req);
+}
+
+export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for') ?? 'unknown';
+  if (!checkRateLimit(ip)) {
+    return NextResponse.json(
+      { error: 'Demasiados intentos. Espera 15 minutos.' },
+      { status: 429 }
+    );
+  }
+  return handlers.POST(req);
+}
+```

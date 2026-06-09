@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><?xml-stylesheet type='text/xsl' href='_UpgradeReport_Files/UpgradeReport.xslt'?><UpgradeLog>
+<Properties><Property Name="Solution" Value="GoogleMapsForNET">
+</Property><Property Name="Archivo de la solución" Value="F:\Cma programacion\GesproDibujo\Diseño\GesProDiseño\GesProDiseño\Controles Terceros\gmaps-api-net-0.9.2a\src\GoogleMapsForNET.sln">
+</Property><Property Name="Date" Value="lunes, 16 de septiembre de 2013">
+</Property><Property Name="Time" Value="11:34">
+</Property></Properties><Event ErrorLevel="0" Project="Google.Api.Maps.Service" Source="Google.Api.Maps.Service\Google.Api.Maps.Service.csproj" Description="Proyecto convertido correctamente">
+</Event><Event ErrorLevel="3" Project="Google.Api.Maps.Service" Source="Google.Api.Maps.Service\Google.Api.Maps.Service.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="Google.Api.Maps.Service.Test" Source="Google.Api.Maps.Service.Test\Google.Api.Maps.Service.Test.csproj" Description="Proyecto convertido correctamente">
+</Event><Event ErrorLevel="3" Project="Google.Api.Maps.Service.Test" Source="Google.Api.Maps.Service.Test\Google.Api.Maps.Service.Test.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="SearchAddressMap" Source="Samples\SearchAddressMap\SearchAddressMap.csproj" Description="Proyecto convertido correctamente">
+</Event><Event ErrorLevel="3" Project="SearchAddressMap" Source="Samples\SearchAddressMap\SearchAddressMap.csproj" Description="Converted">
+</Event><Event ErrorLevel="0" Project="" Source="GoogleMapsForNET.sln" Description="La solución se convirtió correctamente">
+</Event><Event ErrorLevel="3" Project="" Source="GoogleMapsForNET.sln" Description="Converted">
+</Event><Event ErrorLevel="0" Project="SearchAddressMap" Source="Samples\SearchAddressMap\SearchAddressMap.csproj" Description="Examen completo: no es necesario actualizar los archivos de proyecto.">
+</Event><Event ErrorLevel="0" Project="Google.Api.Maps.Service.Test" Source="Google.Api.Maps.Service.Test\Google.Api.Maps.Service.Test.csproj" Description="Examen completo: no es necesario actualizar los archivos de proyecto.">
+</Event><Event ErrorLevel="0" Project="Google.Api.Maps.Service" Source="Google.Api.Maps.Service\Google.Api.Maps.Service.csproj" Description="Examen completo: no es necesario actualizar los archivos de proyecto.">
+</Event></UpgradeLog>

@@ -1,0 +1,786 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{CB010572-B58C-4029-84CD-6BFCF3CA9E8E}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>GesProDiseño</RootNamespace>
+    <AssemblyName>GesProDiseño</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <TargetFrameworkProfile>
+    </TargetFrameworkProfile>
+    <FileAlignment>512</FileAlignment>
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' ">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' ">
+    <PlatformTarget>x86</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup>
+    <StartupObject>
+    </StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AutoUpdater.NET, Version=1.9.2.0, Culture=neutral, PublicKeyToken=501435c91b35f4bc, processorArchitecture=MSIL">
+      <HintPath>..\packages\Autoupdater.NET.Official.1.9.2\lib\net462\AutoUpdater.NET.dll</HintPath>
+    </Reference>
+    <Reference Include="CrystalDecisions.CrystalReports.Engine, Version=13.0.3500.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL" />
+    <Reference Include="CrystalDecisions.ReportSource, Version=13.0.3500.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL" />
+    <Reference Include="CrystalDecisions.Shared, Version=13.0.3500.0, Culture=neutral, PublicKeyToken=692fbea5521e1304, processorArchitecture=MSIL" />
+    <Reference Include="itextsharp, Version=5.4.3.0, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>dll\itextsharp.dll</HintPath>
+    </Reference>
+    <Reference Include="JDHSoftware.Krypton.Toolkit.KryptonOutlookGrid, Version=1.0.1.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Controles Terceros\JDHSoftware.Krypton.Toolkit.KryptonOutlookGrid.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Office.Interop.Excel, Version=15.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Office.Interop.Excel.15.0.4795.1000\lib\net20\Microsoft.Office.Interop.Excel.dll</HintPath>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </Reference>
+    <Reference Include="Microsoft.Office.Interop.Outlook, Version=15.0.0.0, Culture=neutral, PublicKeyToken=71e9bce111e9429c, processorArchitecture=MSIL">
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+    </Reference>
+    <Reference Include="Microsoft.VisualBasic">
+      <HintPath>..\packages\VisualBasic.PowerPacks.Vs.1.0.0\lib\Microsoft.VisualBasic.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.VisualBasic.PowerPacks.Vs, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\VisualBasic.PowerPacks.Vs.1.0.0\lib\Microsoft.VisualBasic.PowerPacks.Vs.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Core, Version=1.0.2592.51, Culture=neutral, PublicKeyToken=2a8ab48044d2601e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Web.WebView2.1.0.2592.51\lib\net462\Microsoft.Web.WebView2.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.WinForms, Version=1.0.2592.51, Culture=neutral, PublicKeyToken=2a8ab48044d2601e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Web.WebView2.1.0.2592.51\lib\net462\Microsoft.Web.WebView2.WinForms.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.Wpf, Version=1.0.2592.51, Culture=neutral, PublicKeyToken=2a8ab48044d2601e, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Web.WebView2.1.0.2592.51\lib\net462\Microsoft.Web.WebView2.Wpf.dll</HintPath>
+    </Reference>
+    <Reference Include="NetBarControl, Version=1.0.1.2012, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>dll\NetBarControl.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="CargarControlesGenerales.cs" />
+    <Compile Include="Forms\Clientes\Clases\ClientesClase.cs" />
+    <Compile Include="Forms\Clientes\Clases\COntactoClienteClase.cs" />
+    <Compile Include="Forms\Clientes\Clases\SqlCliente.cs" />
+    <Compile Include="Forms\Clientes\Controles\CuConsultaClientes.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Clientes\Controles\CuConsultaClientes.Designer.cs">
+      <DependentUpon>CuConsultaClientes.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Clientes\Controles\CuConsultaContactos.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Clientes\Controles\CuConsultaContactos.Designer.cs">
+      <DependentUpon>CuConsultaContactos.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Clientes\Controles\CuCrearClientes.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Clientes\Controles\CuCrearClientes.Designer.cs">
+      <DependentUpon>CuCrearClientes.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Clientes\Controles\CuCrearContactos.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Clientes\Controles\CuCrearContactos.Designer.cs">
+      <DependentUpon>CuCrearContactos.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Clientes\FrmClientes.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Clientes\FrmClientes.Designer.cs">
+      <DependentUpon>FrmClientes.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Clientes\FrmConsultaCliente.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Clientes\FrmConsultaCliente.Designer.cs">
+      <DependentUpon>FrmConsultaCliente.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Clientes\FrmConsultaContactos.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Clientes\FrmConsultaContactos.Designer.cs">
+      <DependentUpon>FrmConsultaContactos.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Almacen\Clases\IForm.cs" />
+    <Compile Include="Forms\ControlUser\Almacen\Clases\SqlClaseAlmacen.cs" />
+    <Compile Include="Forms\ControlUser\Almacen\Controles\CUCrearRetal.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Almacen\Controles\CUCrearRetal.Designer.cs">
+      <DependentUpon>CUCrearRetal.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\Barcode.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\CuListados.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CuListados.Designer.cs">
+      <DependentUpon>CuListados.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\BaseDIbujo.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\BaseDIbujo.Designer.cs">
+      <DependentUpon>BaseDIbujo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\BaseElementosSql.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\BaseMateriales.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\BaseRetalAlmacen.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\CalidadMateriales.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\ListadoGenPartes.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\ListadoResumen.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\Optimizacion.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\TipoEstructuraClase.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\Clases\TipoMaterial.cs" />
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUCalidadMaterial.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUCalidadMaterial.Designer.cs">
+      <DependentUpon>CUCalidadMaterial.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUCargarListadocs.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUCargarListadocs.Designer.cs">
+      <DependentUpon>CUCargarListadocs.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Almacen\Controles\CUCrearTipoMaterial.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Almacen\Controles\CUCrearTipoMaterial.Designer.cs">
+      <DependentUpon>CUCrearTipoMaterial.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUDibujo.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUDibujo.Designer.cs">
+      <DependentUpon>CUDibujo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUListadoResumen.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUListadoResumen.Designer.cs">
+      <DependentUpon>CUListadoResumen.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUOptimizacion.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUOptimizacion.Designer.cs">
+      <DependentUpon>CUOptimizacion.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUOptimizacionBarra.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CUOptimizacionBarra.Designer.cs">
+      <DependentUpon>CUOptimizacionBarra.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CURetalesAlmacen.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CURetalesAlmacen.Designer.cs">
+      <DependentUpon>CURetalesAlmacen.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CuTipoEstructura.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\CuTipoEstructura.Designer.cs">
+      <DependentUpon>CuTipoEstructura.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\FrmConsultaMateriales.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\FrmConsultaMateriales.Designer.cs">
+      <DependentUpon>FrmConsultaMateriales.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\FrmCrearMateriales.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\ControlUser\Base Dibujo\FrmCrearMateriales.Designer.cs">
+      <DependentUpon>FrmCrearMateriales.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Formularios de Control\FrmBaseMaterial.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Formularios de Control\FrmBaseMaterial.Designer.cs">
+      <DependentUpon>FrmBaseMaterial.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\FrmProgressBar.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrmProgressBar.Designer.cs">
+      <DependentUpon>FrmProgressBar.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Generales\Clases\EnvioCorreo.cs" />
+    <Compile Include="Forms\Generales\Clases\ExpresionesRegulares.cs" />
+    <Compile Include="Forms\Generales\Controles\CuEjecucionProyecto.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Generales\Controles\CuEjecucionProyecto.Designer.cs">
+      <DependentUpon>CuEjecucionProyecto.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Generales\Controles\CuPreliminarCorreo.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Generales\Controles\CuPreliminarCorreo.Designer.cs">
+      <DependentUpon>CuPreliminarCorreo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Generales\Controles\CUTrazabilidadProyecto.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Generales\Controles\CUTrazabilidadProyecto.Designer.cs">
+      <DependentUpon>CUTrazabilidadProyecto.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Gestion Produccion\Clases\GestionProduccion.cs" />
+    <Compile Include="Forms\Gestion Produccion\Clases\SqlContratistas.cs" />
+    <Compile Include="Forms\Gestion Produccion\Controles\CUContratistas.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Gestion Produccion\Controles\CUContratistas.Designer.cs">
+      <DependentUpon>CUContratistas.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Inicio\Clases\Helper.cs" />
+    <Compile Include="Forms\Inicio\Clases\Login.cs" />
+    <Compile Include="Forms\Inicio\Clases\UsuarioEntity.cs" />
+    <Compile Include="Forms\Inicio\Controles\CUCrearUsuario.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Inicio\Controles\CUCrearUsuario.Designer.cs">
+      <DependentUpon>CUCrearUsuario.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Inicio\Login.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Inicio\Login.Designer.cs">
+      <DependentUpon>Login.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Notificaciones\Clases\Notificaciones.cs" />
+    <Compile Include="Forms\Personal\Clases\SqlCorreo.cs" />
+    <Compile Include="Forms\Personal\Clases\SqlPersonal.cs" />
+    <Compile Include="Forms\Personal\Controles\CUCrearPersona.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Personal\Controles\CUCrearPersona.Designer.cs">
+      <DependentUpon>CUCrearPersona.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Personal\Controles\CUGestionPersonal.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Personal\Controles\CUGestionPersonal.Designer.cs">
+      <DependentUpon>CUGestionPersonal.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Personal\Controles\CUCorreoUsuario.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Personal\Controles\CUCorreoUsuario.Designer.cs">
+      <DependentUpon>CUCorreoUsuario.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Personal\FrmConsultaCoordinadores.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Personal\FrmConsultaCoordinadores.Designer.cs">
+      <DependentUpon>FrmConsultaCoordinadores.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Principal\FrmDiseñoPrincipalcs.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Principal\FrmDiseñoPrincipalcs.Designer.cs">
+      <DependentUpon>FrmDiseñoPrincipalcs.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Proyectos\Clases\CalendarColumn.cs" />
+    <Compile Include="Forms\Proyectos\Clases\ProyectosClase.cs" />
+    <Compile Include="Forms\Proyectos\Clases\SentenciasSqlProyectosClase.cs" />
+    <Compile Include="Forms\Proyectos\Controles\CUCrearProyectos.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Proyectos\Controles\CUCrearProyectos.Designer.cs">
+      <DependentUpon>CUCrearProyectos.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Proyectos\FrmConsultaProyectos.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Proyectos\FrmConsultaProyectos.Designer.cs">
+      <DependentUpon>FrmConsultaProyectos.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Proyectos\FrmConsultarTipoEstructura.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Proyectos\FrmConsultarTipoEstructura.Designer.cs">
+      <DependentUpon>FrmConsultarTipoEstructura.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Proyectos\FrmDestinatariosCorreo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Proyectos\FrmDestinatariosCorreo.Designer.cs">
+      <DependentUpon>FrmDestinatariosCorreo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Proyectos\FrmCrearContactoProyecto.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Proyectos\FrmCrearContactoProyecto.Designer.cs">
+      <DependentUpon>FrmCrearContactoProyecto.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\Reportes\ReporteProyectos.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ReporteProyectos.rpt</DependentUpon>
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <EmbeddedResource Include="Forms\Clientes\Controles\CuConsultaClientes.resx">
+      <DependentUpon>CuConsultaClientes.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Clientes\Controles\CuConsultaContactos.resx">
+      <DependentUpon>CuConsultaContactos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Clientes\Controles\CuCrearClientes.resx">
+      <DependentUpon>CuCrearClientes.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Clientes\Controles\CuCrearContactos.resx">
+      <DependentUpon>CuCrearContactos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Clientes\FrmClientes.resx">
+      <DependentUpon>FrmClientes.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Clientes\FrmConsultaCliente.resx">
+      <DependentUpon>FrmConsultaCliente.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Clientes\FrmConsultaContactos.resx">
+      <DependentUpon>FrmConsultaContactos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Almacen\Controles\CUCrearRetal.resx">
+      <DependentUpon>CUCrearRetal.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\CuListados.resx">
+      <DependentUpon>CuListados.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\BaseDIbujo.resx">
+      <DependentUpon>BaseDIbujo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\CUCalidadMaterial.resx">
+      <DependentUpon>CUCalidadMaterial.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\CUCargarListadocs.resx">
+      <DependentUpon>CUCargarListadocs.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Almacen\Controles\CUCrearTipoMaterial.resx">
+      <DependentUpon>CUCrearTipoMaterial.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\CUDibujo.resx">
+      <DependentUpon>CUDibujo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\CUListadoResumen.resx">
+      <DependentUpon>CUListadoResumen.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\CUOptimizacion.resx">
+      <DependentUpon>CUOptimizacion.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\CUOptimizacionBarra.resx">
+      <DependentUpon>CUOptimizacionBarra.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\CURetalesAlmacen.resx">
+      <DependentUpon>CURetalesAlmacen.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\CuTipoEstructura.resx">
+      <DependentUpon>CuTipoEstructura.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\FrmConsultaMateriales.resx">
+      <DependentUpon>FrmConsultaMateriales.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ControlUser\Base Dibujo\FrmCrearMateriales.resx">
+      <DependentUpon>FrmCrearMateriales.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Formularios de Control\FrmBaseMaterial.resx">
+      <DependentUpon>FrmBaseMaterial.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\FrmProgressBar.resx">
+      <DependentUpon>FrmProgressBar.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Generales\Controles\CuEjecucionProyecto.resx">
+      <DependentUpon>CuEjecucionProyecto.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Generales\Controles\CuPreliminarCorreo.resx">
+      <DependentUpon>CuPreliminarCorreo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Generales\Controles\CUTrazabilidadProyecto.resx">
+      <DependentUpon>CUTrazabilidadProyecto.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Gestion Produccion\Controles\CUContratistas.resx">
+      <DependentUpon>CUContratistas.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Inicio\Controles\CUCrearUsuario.resx">
+      <DependentUpon>CUCrearUsuario.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Inicio\Login.resx">
+      <DependentUpon>Login.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Personal\Controles\CUCorreoUsuario.resx">
+      <DependentUpon>CUCorreoUsuario.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Personal\FrmConsultaCoordinadores.resx">
+      <DependentUpon>FrmConsultaCoordinadores.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Principal\FrmDiseñoPrincipalcs.resx">
+      <DependentUpon>FrmDiseñoPrincipalcs.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Proyectos\Controles\CUCrearProyectos.resx">
+      <DependentUpon>CUCrearProyectos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Proyectos\FrmConsultaProyectos.resx">
+      <DependentUpon>FrmConsultaProyectos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Proyectos\FrmConsultarTipoEstructura.resx">
+      <DependentUpon>FrmConsultarTipoEstructura.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Reportes\ReporteProyectos.rpt">
+      <Generator>CrystalDecisions.VSDesigner.CodeGen.ReportCodeGenerator</Generator>
+      <LastGenOutput>ReporteProyectos.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <SubType>Designer</SubType>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+    <None Include="Controles Terceros\gmaps-api-net-0.9.2a-src.zip" />
+    <None Include="Controles Terceros\NetBarControl_v1.0.01.2012.rar" />
+    <None Include="packages.config" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\IconCma.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\LoginImage.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Icono 16\cancel.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\tapiz01.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Icono 16\add.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Icono 16\help.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Icono 16\draw_eraser.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\database_add.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\database_table.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\folder_database.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\database_add.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\database.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\folder_database.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\database_go.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\database_table.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\dns_setting.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\document_break.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\document_index.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\folder.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\accordion.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\application_view_list.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\folder_table.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\table_insert.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\delete.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\table_gear.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\client_account_template.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\production_copyleft.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\imagenNodisponible.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\user_add.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\image_add.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\update.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\save_as.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\cancel.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\find.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\folder_user.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\layer_create.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\text_align_left.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\bullet_arrow_left.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\bullet_arrow_right.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\cancel.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\cancelP.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\text_align_justity.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\text_align_right.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\color_wheel.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\text_italic.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\text_bold.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\font_add.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\bullet_black.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\check_box.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\text_align_center.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\text_list_bullets.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\hardware_building_oem.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\table_chart.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\application_view_list.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\to_do_list.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\to_do_list_cheked_1.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 32x32\to_do_list_cheked_all.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\bullet_arrow_left.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\bullet_arrow_right.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\printer.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\orkut.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\user_silhouette.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\report_user.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\mail_box.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\chart_organisation_add.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\code.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\picture_save.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\CMALOGO.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\layer_chart.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="ControlUsuario\ControlUsuario\" />
+    <Folder Include="Forms\Notificaciones\Controles\" />
+    <Folder Include="Forms\Reportes\Clase\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\grid.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\chart_stock.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\3d_glasses.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{C0C07587-41A7-46C8-8FBD-3F9C8EBE2DDC}" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\factory.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Imagenes\Iconos 16x16\qip_at_work.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Controles Terceros\JDHSoftware.Krypton.Toolkit.KryptonOutlookGrid.dll" />
+    <Content Include="Controles Terceros\NDP40-KB2468871-v2-IA64.exe" />
+    <Content Include="Controles Terceros\NetBarControl.dll" />
+    <Content Include="Controles Terceros\ReportViewer.exe" />
+    <None Include="gespro.ico" />
+    <Content Include="dll\itextsharp.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="dll\itextsharp.pdfa.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="dll\JDHSoftware.Krypton.Toolkit.KryptonOutlookGrid.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="dll\NetBarControl.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\WindowsApplication1\WindowsApplication1\DaoLibrary\DaoLibrary.csproj">
+      <Project>{ba01eb50-5910-47a2-b6c0-4ebac5e133d7}</Project>
+      <Name>DaoLibrary</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\WindowsApplication1\WindowsApplication1\EntidadesClass\EntidadesClass.csproj">
+      <Project>{d17e1178-3ba4-4268-8a9c-7c654e94f918}</Project>
+      <Name>EntidadesClass</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+  <Import Project="..\packages\Microsoft.Web.WebView2.1.0.2592.51\build\Microsoft.Web.WebView2.targets" Condition="Exists('..\packages\Microsoft.Web.WebView2.1.0.2592.51\build\Microsoft.Web.WebView2.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.Web.WebView2.1.0.2592.51\build\Microsoft.Web.WebView2.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Web.WebView2.1.0.2592.51\build\Microsoft.Web.WebView2.targets'))" />
+  </Target>
+</Project>

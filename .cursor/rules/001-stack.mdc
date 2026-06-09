@@ -1,0 +1,86 @@
+---
+alwaysApply: true
+---
+
+---
+description: Stack tecnológico oficial y decisiones de arquitectura. Consultar antes de agregar cualquier nueva dependencia.
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# 001 — STACK TECNOLÓGICO Y ARQUITECTURA
+
+## Stack oficial — Opción B (100% Next.js, sin backend .NET separado)
+
+Esta es la decisión de arquitectura tomada. No se debe sugerir ni implementar
+ASP.NET Core, Entity Framework, ni ningún backend .NET separado.
+Todo el stack vive en un único proyecto Next.js.
+
+## Tabla de tecnologías aprobadas
+
+| Capa | Tecnología | Versión | Por qué esta y no otra |
+|------|-----------|---------|------------------------|
+| **Framework** | Next.js (App Router) | `^14.2` | SSR/SSG/ISR integrado, routing, SEO, i18n nativo. No usar Pages Router. |
+| **Lenguaje** | TypeScript | `^5.4` | Estricto. Sin JavaScript puro en ningún archivo del proyecto. |
+| **CSS** | Tailwind CSS | `^3.4` | Utility-first, dark mode con clase, design tokens. No usar CSS Modules ni styled-components. |
+| **Componentes UI** | shadcn/ui + Radix UI | latest | Libre, accesible (WCAG AA), no instalar como paquete NPM — se copia el código. |
+| **API interna** | tRPC v11 | `^11.0` | Type-safe end-to-end entre cliente y servidor. No crear REST endpoints manuales para uso interno. |
+| **Validación** | Zod | `^3.23` | Schema-first, inferencia TypeScript automática. No usar Yup, Joi ni Valibot. |
+| **Autenticación** | Auth.js v5 (NextAuth) | `^5.0-beta` | Google OAuth corporativo, sesiones con Prisma. No implementar JWT manual. |
+| **ORM** | Prisma | `^5.14` | Compatible SQL Server, migraciones, type-safe. No usar TypeORM, Drizzle ni queries raw. |
+| **Base de datos** | SQL Server | existente | Servidor existente en la empresa. Prisma se conecta al mismo servidor del sistema .NET legado. |
+| **i18n** | next-intl | `^3.14` | Integrado con App Router, routing por locale. No usar react-i18next ni i18next directamente. |
+| **Dark Mode** | next-themes | `^0.3` | Toggle con clase CSS, persiste en localStorage. |
+| **Estado global** | Zustand | `^4.5` | Solo para estado UI global. El estado del servidor va en TanStack Query vía tRPC. |
+| **Formularios** | React Hook Form + Zod | `^7.51` | Validación integrada con Zod resolver. No usar Formik. |
+| **Iconos** | Lucide React | `^0.383` | Libre, tree-shakeable, consistente con shadcn/ui. |
+| **Logging** | Pino | `^9.0` | Estructurado, rápido, compatible con Next.js. |
+| **Testing unitario** | Vitest | `^1.6` | Rápido, compatible con TypeScript, API compatible con Jest. |
+| **Testing E2E** | Playwright | `^1.44` | Cross-browser, confiable, recomendado por Vercel. |
+
+## Dependencias PROHIBIDAS
+
+```
+❌ axios          → usar fetch nativo o ky
+❌ moment.js      → usar date-fns o dayjs
+❌ lodash         → usar funciones nativas ES2022+
+❌ jQuery         → no aplica en React
+❌ Redux/Redux Toolkit → usar Zustand para UI, tRPC+TanStack Query para servidor
+❌ styled-components / emotion → usar Tailwind CSS
+❌ Formik         → usar React Hook Form
+❌ class-transformer → usar Zod
+❌ express / fastify → el API vive en Next.js API routes + tRPC
+```
+
+## Diagrama de capas
+
+```
+┌─────────────────────────────────────────────────────┐
+│                   CLIENTE (Browser)                  │
+│  React Components (TSX) + Tailwind + shadcn/ui       │
+│  ↕ tRPC Client + TanStack Query (cache + mutations)  │
+├─────────────────────────────────────────────────────┤
+│                NEXT.JS (Server-side)                 │
+│  App Router: Server Components + Server Actions      │
+│  API Route: /api/trpc/[trpc] (handler tRPC)          │
+│  Middleware: Auth guard + i18n routing               │
+├─────────────────────────────────────────────────────┤
+│                  LÓGICA DE NEGOCIO                   │
+│  tRPC Routers → Service Layer → Prisma Repository    │
+├─────────────────────────────────────────────────────┤
+│                   PERSISTENCIA                       │
+│  Prisma ORM → SQL Server (servidor existente)        │
+└─────────────────────────────────────────────────────┘
+```
+
+## Reglas de decisión para nuevas dependencias
+
+Antes de instalar cualquier paquete nuevo, verificar:
+1. ¿Está en la lista de aprobados? → instalar directamente
+2. ¿Está en la lista de prohibidos? → buscar la alternativa aprobada
+3. ¿No está en ninguna lista? → evaluar:
+   - ¿Tiene más de 1M descargas/semana? ✅
+   - ¿Tiene mantenimiento activo (commit en últimos 6 meses)? ✅
+   - ¿Es compatible con TypeScript (tipos incluidos o @types)? ✅
+   - ¿Agrega menos de 50KB al bundle? ✅
+   Si todas son ✅, se puede agregar y documentar aquí.

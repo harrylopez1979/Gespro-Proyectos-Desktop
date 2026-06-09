@@ -1,0 +1,250 @@
+---
+alwaysApply: true
+---
+
+---
+description: Estándares de testing con Vitest, Testing Library y Playwright.
+globs: ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/e2e/**"]
+alwaysApply: false
+---
+
+# 011 — TESTING
+
+## Configuración de Vitest
+
+```typescript
+// vitest.config.ts
+import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
+import tsconfigPaths from 'vite-tsconfig-paths';
+
+export default defineConfig({
+  plugins: [react(), tsconfigPaths()],
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./src/tests/setup.ts'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      exclude: [
+        'node_modules/', 'src/components/ui/',   // shadcn — no es código nuestro
+        '**/*.config.*', '**/migrations/**',
+      ],
+    },
+  },
+});
+```
+
+```typescript
+// src/tests/setup.ts
+import '@testing-library/jest-dom';
+import { cleanup } from '@testing-library/react';
+import { afterEach, vi } from 'vitest';
+
+afterEach(() => cleanup());
+
+// Mock de next-intl en tests
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) => key,  // retorna la clave como valor
+}));
+```
+
+## Tests de componentes (Testing Library)
+
+```tsx
+// src/components/features/users/__tests__/UserCard.test.tsx
+
+import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { UserCard } from '../UserCard';
+
+const mockUser = {
+  id:    '123e4567-e89b-12d3-a456-426614174000',
+  name:  'Ana García',
+  email: 'ana@empresa.com',
+  image: null,
+};
+
+describe('UserCard', () => {
+  it('muestra el nombre y email del usuario', () => {
+    render(<UserCard user={mockUser} />);
+
+    expect(screen.getByText('Ana García')).toBeInTheDocument();
+    expect(screen.getByText('ana@empresa.com')).toBeInTheDocument();
+  });
+
+  it('llama a onSelect con el ID cuando se hace click', () => {
+    const onSelect = vi.fn();
+    render(<UserCard user={mockUser} onSelect={onSelect} />);
+
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(onSelect).toHaveBeenCalledWith(mockUser.id);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it('aplica clase de seleccionado cuando isSelected=true', () => {
+    const { container } = render(<UserCard user={mockUser} isSelected />);
+    expect(container.firstChild).toHaveClass('border-primary');
+  });
+
+  it('muestra placeholder cuando el usuario no tiene imagen', () => {
+    render(<UserCard user={{ ...mockUser, image: null }} />);
+    const img = screen.getByRole('img');
+    expect(img).toHaveAttribute('src', expect.stringContaining('placeholder'));
+  });
+});
+```
+
+## Tests de lógica/utilidades
+
+```typescript
+// src/lib/utils/__tests__/format.test.ts
+
+import { describe, it, expect } from 'vitest';
+import { formatCurrency, formatDate, truncate } from '../format';
+
+describe('formatCurrency', () => {
+  it('formatea un número como moneda colombiana', () => {
+    expect(formatCurrency(1500000)).toBe('$1.500.000');
+  });
+
+  it('maneja cero correctamente', () => {
+    expect(formatCurrency(0)).toBe('$0');
+  });
+});
+
+describe('truncate', () => {
+  it('no trunca textos cortos', () => {
+    expect(truncate('Hola', 10)).toBe('Hola');
+  });
+
+  it('trunca y agrega ellipsis en textos largos', () => {
+    expect(truncate('Texto muy largo para el campo', 15)).toBe('Texto muy largo...');
+  });
+});
+```
+
+## Tests de tRPC routers (con caller)
+
+```typescript
+// src/server/routers/__tests__/users.router.test.ts
+
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { createCallerFactory } from '@trpc/server';
+import { appRouter } from '../../root.router';
+import { prisma } from '@/lib/db/prisma';
+
+// Mock de Prisma para no tocar la BD real en tests
+vi.mock('@/lib/db/prisma', () => ({
+  prisma: {
+    user: {
+      findMany:  vi.fn(),
+      findUnique: vi.fn(),
+      create:    vi.fn(),
+    },
+  },
+}));
+
+const createCaller = createCallerFactory(appRouter);
+
+describe('usersRouter', () => {
+  const adminContext = {
+    session: { user: { id: 'admin-id', role: 'ADMIN' as const, email: 'admin@test.com' } },
+    db: prisma,
+  };
+
+  const caller = createCaller(adminContext);
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it('lista usuarios paginados', async () => {
+    const mockUsers = [{ id: '1', name: 'Test', email: 'test@test.com', role: 'USER' }];
+    vi.mocked(prisma.user.findMany).mockResolvedValue(mockUsers as any);
+    vi.mocked(prisma.user.count).mockResolvedValue(1);
+
+    const result = await caller.users.list({ page: 1, limit: 10 });
+
+    expect(result.users).toEqual(mockUsers);
+    expect(result.pagination.total).toBe(1);
+  });
+
+  it('lanza NOT_FOUND si el usuario no existe', async () => {
+    vi.mocked(prisma.user.findUnique).mockResolvedValue(null);
+
+    await expect(
+      caller.users.byId({ id: '123e4567-e89b-12d3-a456-426614174000' })
+    ).rejects.toThrow('NOT_FOUND');
+  });
+});
+```
+
+## Tests E2E con Playwright
+
+```typescript
+// e2e/auth.spec.ts
+
+import { test, expect } from '@playwright/test';
+
+test.describe('Autenticación', () => {
+  test('redirige a login cuando no hay sesión', async ({ page }) => {
+    await page.goto('/es/dashboard');
+    await expect(page).toHaveURL('/es/login');
+  });
+
+  test('muestra la página de login con botón de Google', async ({ page }) => {
+    await page.goto('/es/login');
+    await expect(page.getByRole('button', { name: /google/i })).toBeVisible();
+  });
+});
+
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './e2e',
+  use: {
+    baseURL: 'http://localhost:3000',
+    trace: 'on-first-retry',
+  },
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://localhost:3000',
+    reuseExistingServer: !process.env.CI,
+  },
+});
+```
+
+## Scripts de testing en package.json
+
+```json
+{
+  "scripts": {
+    "test":            "vitest run",
+    "test:watch":      "vitest",
+    "test:coverage":   "vitest run --coverage",
+    "test:e2e":        "playwright test",
+    "test:e2e:ui":     "playwright test --ui"
+  }
+}
+```
+
+## Qué testear (prioridades)
+
+```
+🔴 CRÍTICO — siempre testear:
+   - Lógica de negocio en tRPC routers (especialmente mutaciones)
+   - Funciones de utilidad puras (formateo, validación, cálculos)
+   - Componentes con lógica condicional compleja
+   - Flujos de autenticación (E2E)
+
+🟡 IMPORTANTE — testear cuando sea posible:
+   - Componentes de formulario y validación
+   - Hooks personalizados con lógica compleja
+   - Manejo de errores y edge cases
+
+🟢 OPCIONAL — si hay tiempo:
+   - Componentes puramente presentacionales simples
+   - Páginas de solo lectura sin lógica
+```

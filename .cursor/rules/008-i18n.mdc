@@ -1,0 +1,313 @@
+---
+alwaysApply: true
+---
+
+---
+description: Reglas de internacionalización. Todo texto visible DEBE estar en es.json Y en.json.
+globs: ["**/messages/**", "**/*.tsx", "**/*.ts"]
+alwaysApply: false
+---
+
+# 008 — INTERNACIONALIZACIÓN (i18n) CON NEXT-INTL
+
+## Reglas absolutas
+
+```
+⛔ REGLA 1: NUNCA escribir texto visible al usuario directamente en JSX
+⛔ REGLA 2: Cada string nuevo → crear en es.json Y en.json simultáneamente
+⛔ REGLA 3: Las claves deben ser descriptivas, no abreviaturas
+
+❌ <h1>Bienvenido al sistema</h1>
+❌ <p>Welcome to the system</p>
+✅ <h1>{t('dashboard.welcomeTitle')}</h1>   // en es: "Bienvenido al sistema"
+                                             // en en: "Welcome to the system"
+```
+
+## Configuración
+
+```typescript
+// src/lib/i18n.ts
+import { getRequestConfig } from 'next-intl/server';
+
+export default getRequestConfig(async ({ locale }) => ({
+  messages: (await import(`../messages/${locale}.json`)).default,
+}));
+```
+
+```typescript
+// next.config.js
+const createNextIntlPlugin = require('next-intl/plugin');
+const withNextIntl = createNextIntlPlugin('./src/lib/i18n.ts');
+
+module.exports = withNextIntl({
+  // resto de config
+});
+```
+
+## Estructura de archivos de mensajes
+
+Organizar por dominio funcional. Nunca en un solo bloque plano.
+
+```json
+// messages/es.json — Español (idioma principal)
+{
+  "common": {
+    "save":          "Guardar",
+    "cancel":        "Cancelar",
+    "delete":        "Eliminar",
+    "edit":          "Editar",
+    "view":          "Ver",
+    "create":        "Crear",
+    "search":        "Buscar",
+    "filter":        "Filtrar",
+    "export":        "Exportar",
+    "import":        "Importar",
+    "loading":       "Cargando...",
+    "processing":    "Procesando...",
+    "confirm":       "Confirmar",
+    "back":          "Volver",
+    "next":          "Siguiente",
+    "previous":      "Anterior",
+    "close":         "Cerrar",
+    "noResults":     "Sin resultados",
+    "required":      "Este campo es obligatorio",
+    "optional":      "Opcional",
+    "actions":       "Acciones",
+    "status":        "Estado",
+    "createdAt":     "Fecha de creación",
+    "updatedAt":     "Última actualización"
+  },
+  "auth": {
+    "signIn":              "Iniciar sesión",
+    "signOut":             "Cerrar sesión",
+    "signInWithGoogle":    "Continuar con Google",
+    "welcome":             "Bienvenido",
+    "welcomeBack":         "Bienvenido de nuevo",
+    "sessionExpired":      "Tu sesión ha expirado. Por favor inicia sesión nuevamente.",
+    "accessDenied":        "No tienes acceso a esta sección.",
+    "loginTitle":          "Accede a tu cuenta",
+    "loginSubtitle":       "Usa tu cuenta corporativa de Google"
+  },
+  "navigation": {
+    "home":        "Inicio",
+    "dashboard":   "Panel principal",
+    "profile":     "Mi perfil",
+    "settings":    "Configuración",
+    "admin":       "Administración",
+    "logout":      "Cerrar sesión",
+    "toggleMenu":  "Abrir o cerrar menú",
+    "toggleTheme": "Cambiar tema"
+  },
+  "users": {
+    "title":          "Usuarios",
+    "createUser":     "Crear usuario",
+    "editUser":       "Editar usuario",
+    "deleteUser":     "Eliminar usuario",
+    "noUsers":        "No hay usuarios registrados",
+    "unknownUser":    "Usuario desconocido",
+    "createSuccess":  "Usuario creado exitosamente",
+    "updateSuccess":  "Usuario actualizado exitosamente",
+    "deleteSuccess":  "Usuario eliminado exitosamente",
+    "deleteConfirm":  "¿Estás seguro de eliminar este usuario? Esta acción no se puede deshacer.",
+    "roles": {
+      "ADMIN":   "Administrador",
+      "USER":    "Usuario",
+      "VIEWER":  "Visualizador"
+    },
+    "fields": {
+      "name":   "Nombre completo",
+      "email":  "Correo electrónico",
+      "role":   "Rol",
+      "status": "Estado",
+      "active": "Activo",
+      "inactive": "Inactivo"
+    }
+  },
+  "errors": {
+    "notFound":          "Página no encontrada",
+    "unauthorized":      "No tienes permiso para ver esta página",
+    "forbidden":         "Acceso denegado",
+    "serverError":       "Error del servidor. Por favor intenta de nuevo.",
+    "networkError":      "Error de conexión. Verifica tu internet.",
+    "validationError":   "Por favor revisa los campos del formulario",
+    "tryAgain":          "Intentar de nuevo",
+    "goHome":            "Ir al inicio"
+  },
+  "pagination": {
+    "showing":       "Mostrando {from} a {to} de {total} registros",
+    "page":          "Página {current} de {total}",
+    "itemsPerPage":  "Registros por página",
+    "first":         "Primera página",
+    "last":          "Última página"
+  },
+  "images": {
+    "logoAlt":         "Logo de la empresa",
+    "heroBannerAlt":   "Imagen de bienvenida",
+    "avatarAlt":       "Foto de perfil de {name}"
+  },
+  "theme": {
+    "light":  "Tema claro",
+    "dark":   "Tema oscuro",
+    "system": "Seguir sistema"
+  }
+}
+```
+
+```json
+// messages/en.json — English
+{
+  "common": {
+    "save":          "Save",
+    "cancel":        "Cancel",
+    "delete":        "Delete",
+    "edit":          "Edit",
+    "view":          "View",
+    "create":        "Create",
+    "search":        "Search",
+    "filter":        "Filter",
+    "export":        "Export",
+    "import":        "Import",
+    "loading":       "Loading...",
+    "processing":    "Processing...",
+    "confirm":       "Confirm",
+    "back":          "Back",
+    "next":          "Next",
+    "previous":      "Previous",
+    "close":         "Close",
+    "noResults":     "No results found",
+    "required":      "This field is required",
+    "optional":      "Optional",
+    "actions":       "Actions",
+    "status":        "Status",
+    "createdAt":     "Created at",
+    "updatedAt":     "Last updated"
+  },
+  "auth": {
+    "signIn":              "Sign in",
+    "signOut":             "Sign out",
+    "signInWithGoogle":    "Continue with Google",
+    "welcome":             "Welcome",
+    "welcomeBack":         "Welcome back",
+    "sessionExpired":      "Your session has expired. Please sign in again.",
+    "accessDenied":        "You do not have access to this section.",
+    "loginTitle":          "Access your account",
+    "loginSubtitle":       "Use your corporate Google account"
+  },
+  "navigation": {
+    "home":        "Home",
+    "dashboard":   "Dashboard",
+    "profile":     "My profile",
+    "settings":    "Settings",
+    "admin":       "Administration",
+    "logout":      "Sign out",
+    "toggleMenu":  "Toggle menu",
+    "toggleTheme": "Toggle theme"
+  },
+  "users": {
+    "title":          "Users",
+    "createUser":     "Create user",
+    "editUser":       "Edit user",
+    "deleteUser":     "Delete user",
+    "noUsers":        "No users registered",
+    "unknownUser":    "Unknown user",
+    "createSuccess":  "User created successfully",
+    "updateSuccess":  "User updated successfully",
+    "deleteSuccess":  "User deleted successfully",
+    "deleteConfirm":  "Are you sure you want to delete this user? This action cannot be undone.",
+    "roles": {
+      "ADMIN":   "Administrator",
+      "USER":    "User",
+      "VIEWER":  "Viewer"
+    },
+    "fields": {
+      "name":     "Full name",
+      "email":    "Email address",
+      "role":     "Role",
+      "status":   "Status",
+      "active":   "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "errors": {
+    "notFound":        "Page not found",
+    "unauthorized":    "You do not have permission to view this page",
+    "forbidden":       "Access denied",
+    "serverError":     "Server error. Please try again.",
+    "networkError":    "Connection error. Check your internet.",
+    "validationError": "Please check the form fields",
+    "tryAgain":        "Try again",
+    "goHome":          "Go to home"
+  },
+  "pagination": {
+    "showing":       "Showing {from} to {to} of {total} records",
+    "page":          "Page {current} of {total}",
+    "itemsPerPage":  "Items per page",
+    "first":         "First page",
+    "last":          "Last page"
+  },
+  "images": {
+    "logoAlt":       "Company logo",
+    "heroBannerAlt": "Welcome image",
+    "avatarAlt":     "{name}'s profile picture"
+  },
+  "theme": {
+    "light":  "Light theme",
+    "dark":   "Dark theme",
+    "system": "System default"
+  }
+}
+```
+
+## Uso en componentes
+
+```tsx
+// ✅ Server Component
+import { getTranslations } from 'next-intl/server';
+
+export default async function UsersPage() {
+  const t = await getTranslations('users');
+  return <h1>{t('title')}</h1>;
+}
+
+// ✅ Client Component
+'use client';
+import { useTranslations } from 'next-intl';
+
+export function DeleteButton({ onDelete }: { onDelete: () => void }) {
+  const t = useTranslations('common');
+  return <button onClick={onDelete}>{t('delete')}</button>;
+}
+
+// ✅ Interpolación de variables
+const t = useTranslations('pagination');
+<p>{t('showing', { from: 1, to: 10, total: 100 })}</p>
+// Resultado ES: "Mostrando 1 a 10 de 100 registros"
+// Resultado EN: "Showing 1 to 10 of 100 records"
+
+// ✅ Namespace de imágenes para alt text dinámico
+const t = useTranslations('images');
+<img src={user.image} alt={t('avatarAlt', { name: user.name })} />
+```
+
+## Convenciones de claves
+
+```
+✅ camelCase para claves:        createUser, signInWithGoogle
+✅ Agrupación por dominio:       users.createUser, auth.signInWithGoogle
+✅ Descriptivo, no abreviado:    welcomeBack (no wlcBk)
+✅ Consistente entre idiomas:    la misma clave en es.json y en.json
+
+❌ Claves con espacios:          "create user": "Crear usuario"
+❌ Claves en español:            "crearUsuario": "Crear usuario"
+❌ Claves demasiado genéricas:   "text1", "label", "msg"
+```
+
+## Checklist al agregar nuevo texto
+
+```
+□ Identificar el namespace correcto (common, auth, users, etc.)
+□ Crear la clave en messages/es.json con el texto en español
+□ Crear la MISMA clave en messages/en.json con el texto en inglés
+□ Usar t('namespace.clave') en el componente
+□ Verificar que TypeScript no marque error (next-intl tiene tipado automático)
+```

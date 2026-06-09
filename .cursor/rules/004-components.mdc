@@ -1,0 +1,300 @@
+---
+alwaysApply: true
+---
+
+---
+description: Reglas para componentes React. Server Components por defecto, Client solo cuando sea necesario.
+globs: ["**/*.tsx"]
+alwaysApply: false
+---
+
+# 004 — COMPONENTES REACT
+
+## Server vs Client Components
+
+### Regla de decisión
+
+```
+¿Necesita useState, useEffect, useRef, o hooks de React?    → 'use client'
+¿Necesita event listeners (onClick, onChange, etc.)?         → 'use client'
+¿Necesita APIs del browser (window, localStorage, etc.)?     → 'use client'
+¿Solo muestra datos, hace fetch, accede a DB o sesión?       → Server Component (por defecto)
+```
+
+### ✅ Server Component (por defecto — sin directiva)
+
+```tsx
+// src/components/features/users/UserList.tsx
+// Sin 'use client' → Server Component por defecto
+
+import { prisma } from '@/lib/db/prisma';
+import { getTranslations } from 'next-intl/server';
+import { auth } from '@/lib/auth/auth.config';
+import { UserCard } from './UserCard';
+
+export async function UserList() {
+  const session = await auth();           // acceso a sesión en servidor
+  const t = await getTranslations('users');
+  
+  const users = await prisma.user.findMany({  // acceso directo a DB
+    orderBy: { createdAt: 'desc' },
+    take: 20,
+  });
+
+  if (users.length === 0) {
+    return <p className="text-muted-foreground">{t('noUsers')}</p>;
+  }
+
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {users.map((user) => (
+        <UserCard key={user.id} user={user} />
+      ))}
+    </ul>
+  );
+}
+```
+
+### ✅ Client Component (solo con justificación)
+
+```tsx
+// src/components/features/users/UserSearchInput.tsx
+'use client'; // ← necesario: usa useState y onChange
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useDebounce } from '@/hooks/useDebounce';
+import { cn } from '@/lib/utils/cn';
+
+interface UserSearchInputProps {
+  onSearch: (query: string) => void;
+  className?: string;
+}
+
+export function UserSearchInput({ onSearch, className }: UserSearchInputProps) {
+  const t = useTranslations('common');
+  const [value, setValue] = useState('');
+  const debouncedValue = useDebounce(value, 300);
+
+  // Efecto para notificar al padre con debounce
+  // useEffect correcto: solo cuando debouncedValue cambia
+  return (
+    <input
+      type="search"
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      placeholder={t('search')}
+      className={cn(
+        'h-10 w-full rounded-md border border-input bg-background px-3',
+        'text-foreground placeholder:text-muted-foreground',
+        'focus:outline-none focus:ring-2 focus:ring-ring',
+        className
+      )}
+    />
+  );
+}
+```
+
+## Estructura de un componente
+
+```tsx
+// Orden estricto dentro de cada componente:
+// 1. Directiva 'use client' (si aplica)
+// 2. Imports externos
+// 3. Imports internos
+// 4. Tipos/interfaces del componente
+// 5. Constantes del componente (fuera del componente function)
+// 6. El componente (función nombrada, NO arrow function en exports)
+// 7. Funciones auxiliares pequeñas
+// 8. Export default (si aplica)
+
+'use client';
+
+// 2. Imports externos
+import { useState, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
+
+// 3. Imports internos
+import { Button } from '@/components/ui/button';
+import { images } from '@/constants/assets';
+import { cn } from '@/lib/utils/cn';
+import type { User } from '@prisma/client';
+
+// 4. Tipos
+interface UserCardProps {
+  user: Pick<User, 'id' | 'name' | 'email' | 'image'>;
+  onSelect?: (id: string) => void;
+  isSelected?: boolean;
+  className?: string;
+}
+
+// 5. Constantes del componente
+const AVATAR_SIZE = 40;
+
+// 6. Componente — función nombrada
+export function UserCard({ user, onSelect, isSelected = false, className }: UserCardProps) {
+  const t = useTranslations('users');
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleSelect = useCallback(() => {
+    onSelect?.(user.id);
+  }, [onSelect, user.id]);
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={handleSelect}
+      onKeyDown={(e) => e.key === 'Enter' && handleSelect()}
+      className={cn(
+        'rounded-lg border border-border bg-surface p-4',
+        'cursor-pointer transition-colors',
+        'hover:bg-surface-alt focus:outline-none focus:ring-2 focus:ring-ring',
+        isSelected && 'border-primary bg-primary/5',
+        className
+      )}
+      aria-selected={isSelected}
+    >
+      <div className="flex items-center gap-3">
+        <img
+          src={user.image ?? images.placeholders.avatar}
+          alt={user.name ?? t('unknownUser')}
+          width={AVATAR_SIZE}
+          height={AVATAR_SIZE}
+          className="rounded-full"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-foreground">
+            {user.name ?? t('unknownUser')}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+## Patrones obligatorios
+
+### Accesibilidad (WCAG AA)
+
+```tsx
+// ✅ Touch targets mínimo 44×44px en móvil
+<button className="min-h-[44px] min-w-[44px] px-4 py-3">
+
+// ✅ aria-label en botones icon-only
+<button aria-label={t('closeModal')} className="...">
+  <XIcon className="h-4 w-4" aria-hidden="true" />
+</button>
+
+// ✅ role y tabIndex en elementos interactivos que no son <button> ni <a>
+<div role="button" tabIndex={0} onClick={...} onKeyDown={...}>
+
+// ✅ alt descriptivo en imágenes significativas, vacío en decorativas
+<img src={banner} alt={t('heroBannerAlt')} />
+<img src={decorativePattern} alt="" aria-hidden="true" />
+```
+
+### Imágenes — siempre con next/image
+
+```tsx
+import Image from 'next/image';
+import { images } from '@/constants/assets';
+
+// ✅ Para imágenes de tamaño conocido
+<Image
+  src={images.logo.light}
+  alt={t('companyLogoAlt')}
+  width={120}
+  height={40}
+  priority  // solo para imágenes above-the-fold (LCP)
+/>
+
+// ✅ Para imágenes que llenan el contenedor
+<div className="relative h-48 w-full">
+  <Image
+    src={images.auth.background}
+    alt=""
+    fill
+    className="object-cover"
+    sizes="(max-width: 768px) 100vw, 50vw"
+  />
+</div>
+```
+
+### Loading states y Suspense
+
+```tsx
+// ✅ Suspense boundaries en Server Components con datos async
+import { Suspense } from 'react';
+import { LoadingSpinner } from '@/components/shared/feedback/LoadingSpinner';
+
+export default function DashboardPage() {
+  return (
+    <main>
+      <h1>{t('dashboard.title')}</h1>
+      <Suspense fallback={<LoadingSpinner />}>
+        <UserList />       {/* fetch async interno */}
+      </Suspense>
+    </main>
+  );
+}
+
+// ✅ loading.tsx en la carpeta de la ruta para Streaming
+// src/app/[locale]/(app)/dashboard/loading.tsx
+export default function DashboardLoading() {
+  return <LoadingSpinner />;
+}
+```
+
+### Error boundaries
+
+```tsx
+// ✅ error.tsx en la carpeta de la ruta para errores de Server Components
+// src/app/[locale]/(app)/dashboard/error.tsx
+'use client';
+
+import { useTranslations } from 'next-intl';
+
+interface ErrorProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+}
+
+export default function DashboardError({ error, reset }: ErrorProps) {
+  const t = useTranslations('errors');
+  return (
+    <div className="flex flex-col items-center gap-4 p-8">
+      <p className="text-error">{t('serverError')}</p>
+      <button onClick={reset} className="...">
+        {t('tryAgain')}
+      </button>
+    </div>
+  );
+}
+```
+
+## Anti-patrones prohibidos
+
+```tsx
+// ❌ useEffect para fetch de datos — usar Server Components o tRPC
+useEffect(() => { fetch('/api/users').then(...) }, []);
+
+// ❌ Props drilling más de 2 niveles — usar contexto o tRPC directamente
+<Parent><Child><GrandChild data={data} /></Child></Parent>
+
+// ❌ Inline styles con valores hardcodeados
+<div style={{ color: '#3B82F6', backgroundColor: '#fff' }}>
+
+// ❌ Clases Tailwind hardcodeadas con colores base
+className="bg-blue-500 text-white"    // usar bg-primary text-primary-foreground
+
+// ❌ String literals directamente en JSX
+<p>Bienvenido al sistema</p>          // usar t('welcome')
+
+// ❌ export default de función anónima (dificulta debugging)
+export default () => <div>...</div>;  // usar función nombrada
+
+// ❌ Componentes enormes — si supera 200 líneas, dividir
+```

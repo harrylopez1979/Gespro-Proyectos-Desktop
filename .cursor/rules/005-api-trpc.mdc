@@ -1,0 +1,376 @@
+---
+alwaysApply: true
+---
+
+---
+description: Reglas para tRPC routers, procedures, validación con Zod y manejo de errores de API.
+globs: ["**/server/**/*.ts", "**/api/**/*.ts", "**/routers/**/*.ts"]
+alwaysApply: false
+---
+
+# 005 — API CON tRPC Y VALIDACIÓN ZOD
+
+## Inicialización de tRPC
+
+```typescript
+// src/server/trpc.ts — configuración base
+
+import { initTRPC, TRPCError } from '@trpc/server';
+import { ZodError } from 'zod';
+import type { Context } from './context';
+
+const t = initTRPC.context<Context>().create({
+  errorFormatter({ shape, error }) {
+    return {
+      ...shape,
+      data: {
+        ...shape.data,
+        // Exponer errores de validación Zod al cliente de forma estructurada
+        zodError:
+          error.cause instanceof ZodError ? error.cause.flatten() : null,
+      },
+    };
+  },
+});
+
+export const router      = t.router;
+export const middleware  = t.middleware;
+
+// Procedure público — sin autenticación
+export const publicProcedure = t.procedure;
+
+// Middleware de autenticación
+const isAuthenticated = middleware(({ ctx, next }) => {
+  if (!ctx.session?.user) {
+    throw new TRPCError({
+      code: 'UNAUTHORIZED',
+      message: 'Debes iniciar sesión para acceder a este recurso',
+    });
+  }
+  return next({ ctx: { ...ctx, user: ctx.session.user } });
+});
+
+// Procedure protegido — requiere sesión
+export const protectedProcedure = t.procedure.use(isAuthenticated);
+
+// Middleware de autorización por rol
+const requireRole = (role: UserRole) =>
+  middleware(({ ctx, next }) => {
+    if (!ctx.session?.user) throw new TRPCError({ code: 'UNAUTHORIZED' });
+    if (ctx.session.user.role !== role) {
+      throw new TRPCError({
+        code: 'FORBIDDEN',
+        message: 'No tienes permisos para esta acción',
+      });
+    }
+    return next({ ctx });
+  });
+
+export const adminProcedure = t.procedure.use(isAuthenticated).use(requireRole('ADMIN'));
+```
+
+## Contexto tRPC
+
+```typescript
+// src/server/context.ts
+
+import type { Session } from 'next-auth';
+import type { FetchCreateContextFnOptions } from '@trpc/server/adapters/fetch';
+import { auth } from '@/lib/auth/auth.config';
+import { prisma } from '@/lib/db/prisma';
+
+export async function createContext(opts: FetchCreateContextFnOptions) {
+  const session = await auth();
+  return {
+    session,
+    db: prisma,   // instancia de Prisma disponible en todos los routers
+    headers: opts.req.headers,
+  };
+}
+
+export type Context = Awaited<ReturnType<typeof createContext>>;
+```
+
+## Router raíz
+
+```typescript
+// src/server/root.router.ts
+
+import { router } from './trpc';
+import { authRouter }  from './routers/auth.router';
+import { usersRouter } from './routers/users.router';
+
+export const appRouter = router({
+  auth:  authRouter,
+  users: usersRouter,
+  // agregar nuevos dominios aquí
+});
+
+export type AppRouter = typeof appRouter;
+```
+
+## Estructura de un router por dominio
+
+```typescript
+// src/server/routers/users.router.ts
+
+import { z } from 'zod';
+import { TRPCError } from '@trpc/server';
+import { router, protectedProcedure, adminProcedure } from '../trpc';
+
+// ── Schemas Zod (fuente de verdad para validación e inferencia de tipos) ──
+
+const userIdSchema = z.object({
+  id: z.string().uuid('ID de usuario inválido'),
+});
+
+const listUsersSchema = z.object({
+  page:   z.number().int().min(1).default(1),
+  limit:  z.number().int().min(1).max(100).default(10),
+  search: z.string().max(100).trim().optional(),
+  role:   z.enum(['ADMIN', 'USER', 'VIEWER']).optional(),
+});
+
+const createUserSchema = z.object({
+  name:  z.string().min(2, 'Nombre muy corto').max(100).trim(),
+  email: z.string().email('Email inválido').toLowerCase().trim(),
+  role:  z.enum(['ADMIN', 'USER', 'VIEWER']).default('USER'),
+});
+
+const updateUserSchema = userIdSchema.merge(
+  createUserSchema.partial() // todos los campos opcionales para updates
+);
+
+// ── Router ──
+
+export const usersRouter = router({
+
+  // GET /users — Lista paginada con filtros
+  list: protectedProcedure
+    .input(listUsersSchema)
+    .query(async ({ input, ctx }) => {
+      const { page, limit, search, role } = input;
+      const skip = (page - 1) * limit;
+
+      const where = {
+        ...(role && { role }),
+        ...(search && {
+          OR: [
+            { name:  { contains: search, mode: 'insensitive' as const } },
+            { email: { contains: search, mode: 'insensitive' as const } },
+          ],
+        }),
+      };
+
+      const [users, total] = await Promise.all([
+        ctx.db.user.findMany({ where, skip, take: limit, orderBy: { createdAt: 'desc' } }),
+        ctx.db.user.count({ where }),
+      ]);
+
+      return {
+        users,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+        },
+      };
+    }),
+
+  // GET /users/:id — Usuario por ID
+  byId: protectedProcedure
+    .input(userIdSchema)
+    .query(async ({ input, ctx }) => {
+      const user = await ctx.db.user.findUnique({ where: { id: input.id } });
+      if (!user) {
+        throw new TRPCError({
+          code: 'NOT_FOUND',
+          message: `Usuario con ID ${input.id} no encontrado`,
+        });
+      }
+      return user;
+    }),
+
+  // POST /users — Crear usuario (solo admin)
+  create: adminProcedure
+    .input(createUserSchema)
+    .mutation(async ({ input, ctx }) => {
+      const existing = await ctx.db.user.findUnique({ where: { email: input.email } });
+      if (existing) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: 'Ya existe un usuario con ese email',
+        });
+      }
+      return ctx.db.user.create({ data: input });
+    }),
+
+  // PATCH /users/:id — Actualizar usuario
+  update: protectedProcedure
+    .input(updateUserSchema)
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...data } = input;
+      
+      // Solo el propio usuario o un admin puede actualizar
+      const isOwner = ctx.user.id === id;
+      const isAdmin = ctx.user.role === 'ADMIN';
+      if (!isOwner && !isAdmin) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+
+      return ctx.db.user.update({ where: { id }, data });
+    }),
+
+  // DELETE /users/:id — Eliminar usuario (solo admin)
+  delete: adminProcedure
+    .input(userIdSchema)
+    .mutation(async ({ input, ctx }) => {
+      await ctx.db.user.delete({ where: { id: input.id } });
+      return { success: true };
+    }),
+});
+```
+
+## Uso desde Client Components (con TanStack Query)
+
+```tsx
+// src/lib/trpc/react.tsx — Provider
+'use client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { httpBatchLink } from '@trpc/client';
+import { createTRPCReact } from '@trpc/react-query';
+import { useState } from 'react';
+import type { AppRouter } from '@/server/root.router';
+
+export const trpc = createTRPCReact<AppRouter>();
+
+export function TRPCProvider({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(() => new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60 * 1000,   // 1 minuto
+        retry: 1,
+      },
+    },
+  }));
+
+  const [trpcClient] = useState(() =>
+    trpc.createClient({
+      links: [httpBatchLink({ url: '/api/trpc' })],
+    })
+  );
+
+  return (
+    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        {children}
+      </QueryClientProvider>
+    </trpc.Provider>
+  );
+}
+
+// ── Uso en componentes ──
+
+// Query (lectura)
+const { data, isLoading, error } = trpc.users.list.useQuery({
+  page: 1,
+  limit: 10,
+  search: debouncedSearch,
+});
+
+// Mutation (escritura)
+const createUser = trpc.users.create.useMutation({
+  onSuccess: () => {
+    utils.users.list.invalidate(); // refrescar lista
+    toast.success(t('users.createSuccess'));
+  },
+  onError: (error) => {
+    toast.error(error.message);
+  },
+});
+```
+
+## Uso desde Server Components
+
+```typescript
+// src/lib/trpc/server.ts
+import { createTRPCProxyClient, httpBatchLink } from '@trpc/client';
+import { headers } from 'next/headers';
+import type { AppRouter } from '@/server/root.router';
+
+// Para llamadas directas desde Server Components
+export const api = createTRPCProxyClient<AppRouter>({
+  links: [
+    httpBatchLink({
+      url: `${process.env.NEXTAUTH_URL}/api/trpc`,
+      headers() {
+        const hdrs = new Map(headers());
+        hdrs.delete('connection');
+        return Object.fromEntries(hdrs);
+      },
+    }),
+  ],
+});
+
+// Uso en Server Component
+const users = await api.users.list.query({ page: 1, limit: 10 });
+```
+
+## Manejo de errores de tRPC
+
+```typescript
+// Códigos de error estándar — usar siempre estos
+// BAD_REQUEST       → input inválido (Zod lo hace automáticamente)
+// UNAUTHORIZED      → no hay sesión
+// FORBIDDEN         → sesión existe pero no tiene permisos
+// NOT_FOUND         → recurso no existe
+// CONFLICT          → recurso ya existe (ej: email duplicado)
+// INTERNAL_SERVER_ERROR → error inesperado del servidor
+
+// ✅ Siempre incluir mensaje descriptivo en español
+throw new TRPCError({
+  code: 'NOT_FOUND',
+  message: 'El registro solicitado no existe o fue eliminado',
+});
+
+// ✅ Log de errores inesperados en el servidor (no exponer al cliente)
+import { logger } from '@/lib/utils/logger';
+
+try {
+  await externalService.call();
+} catch (err) {
+  logger.error({ err, userId: ctx.user.id }, 'Error en servicio externo');
+  throw new TRPCError({
+    code: 'INTERNAL_SERVER_ERROR',
+    message: 'Error procesando la solicitud. Intenta de nuevo.',
+  });
+}
+```
+
+## Reglas de validación Zod
+
+```typescript
+// ✅ Siempre sanitizar strings del usuario
+z.string().min(1).max(255).trim()           // trim elimina espacios
+z.string().email().toLowerCase().trim()     // normalizar emails
+
+// ✅ Mensajes de error en español
+z.string().min(2, 'El nombre debe tener al menos 2 caracteres')
+z.number().min(0, 'El valor no puede ser negativo')
+
+// ✅ Valores por defecto para paginación
+z.number().int().min(1).default(1)
+
+// ✅ Transformaciones para normalizar datos de entrada
+z.string().transform((val) => val.trim().toLowerCase())
+
+// ✅ Validación condicional
+z.object({
+  type: z.enum(['personal', 'empresa']),
+  ruc:  z.string().optional(),
+}).refine(
+  (data) => data.type !== 'empresa' || !!data.ruc,
+  { message: 'El RUC es obligatorio para empresas', path: ['ruc'] }
+)
+```

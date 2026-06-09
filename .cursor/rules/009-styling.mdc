@@ -1,0 +1,368 @@
+---
+alwaysApply: true
+---
+
+---
+description: Sistema de diseño, colores, dark mode y Tailwind CSS. Nunca hardcodear colores.
+globs: ["**/*.css", "**/*.tsx", "**/tailwind.config*", "**/globals.css"]
+alwaysApply: false
+---
+
+# 009 — SISTEMA DE DISEÑO, COLORES Y DARK MODE
+
+## Regla de oro
+
+```
+⛔ PROHIBIDO absolutamente:
+   - className="bg-blue-500"           ← color base de Tailwind
+   - style={{ color: '#3B82F6' }}       ← hex hardcodeado
+   - style={{ background: 'white' }}    ← nombre de color
+
+✅ OBLIGATORIO siempre:
+   - className="bg-primary"             ← token del sistema de diseño
+   - style={{ color: 'hsl(var(--color-primary))' }}
+```
+
+## Variables CSS — `src/styles/globals.css`
+
+Esta es la ÚNICA fuente de verdad para los colores del sistema.
+Modificar aquí cambia automáticamente toda la UI en light y dark mode.
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ════════════════════════════════════════════
+     LIGHT MODE (por defecto)
+  ════════════════════════════════════════════ */
+  :root {
+    /* Fondos */
+    --color-background:          0 0% 100%;       /* Blanco puro — fondo principal */
+    --color-surface:             210 40% 98%;      /* Gris muy claro — tarjetas, paneles */
+    --color-surface-alt:         214 32% 91%;      /* Gris claro — hover, separadores */
+
+    /* Texto */
+    --color-foreground:          222 47% 11%;      /* Negro azulado — texto principal */
+    --color-foreground-muted:    215 16% 47%;      /* Gris — texto secundario */
+
+    /* Colores de marca */
+    --color-primary:             221 83% 53%;      /* Azul — acción principal */
+    --color-primary-hover:       221 83% 45%;      /* Azul oscuro — hover de primary */
+    --color-primary-foreground:  0 0% 100%;        /* Blanco — texto sobre primary */
+
+    --color-secondary:           215 28% 17%;      /* Azul oscuro — acción secundaria */
+    --color-secondary-foreground: 0 0% 100%;
+
+    --color-accent:              262 80% 60%;      /* Violeta — destacados */
+    --color-accent-foreground:   0 0% 100%;
+
+    /* Neutros */
+    --color-muted:               214 32% 91%;      /* Para badges, tags */
+    --color-muted-foreground:    215 16% 47%;      /* Texto sobre muted */
+
+    /* Bordes e inputs */
+    --color-border:              214 32% 91%;
+    --color-input:               214 32% 91%;
+    --color-ring:                221 83% 53%;      /* Focus ring */
+
+    /* Estados semánticos */
+    --color-success:             142 71% 45%;      /* Verde */
+    --color-success-foreground:  0 0% 100%;
+    --color-success-bg:          142 71% 95%;      /* Fondo de alertas success */
+
+    --color-warning:             38 92% 50%;       /* Amarillo/naranja */
+    --color-warning-foreground:  38 92% 15%;
+    --color-warning-bg:          38 92% 95%;
+
+    --color-error:               0 84% 60%;        /* Rojo */
+    --color-error-foreground:    0 0% 100%;
+    --color-error-bg:            0 84% 96%;
+
+    --color-info:                199 89% 48%;      /* Azul claro */
+    --color-info-foreground:     0 0% 100%;
+    --color-info-bg:             199 89% 95%;
+
+    /* Forma */
+    --radius:                    0.5rem;           /* Border radius base */
+    --radius-sm:                 0.25rem;
+    --radius-lg:                 0.75rem;
+    --radius-xl:                 1rem;
+    --radius-full:               9999px;
+  }
+
+  /* ════════════════════════════════════════════
+     DARK MODE — activado por clase .dark en <html>
+  ════════════════════════════════════════════ */
+  .dark {
+    /* Fondos */
+    --color-background:          222 47% 8%;       /* Negro azulado — fondo principal */
+    --color-surface:             222 47% 11%;       /* Gris muy oscuro — tarjetas */
+    --color-surface-alt:         215 28% 17%;       /* Gris oscuro — hover */
+
+    /* Texto */
+    --color-foreground:          210 40% 98%;       /* Blanco — texto principal */
+    --color-foreground-muted:    215 20% 65%;       /* Gris claro — texto secundario */
+
+    /* Colores de marca (más brillantes en dark) */
+    --color-primary:             217 91% 60%;
+    --color-primary-hover:       217 91% 68%;
+    --color-primary-foreground:  222 47% 8%;
+
+    --color-secondary:           210 40% 90%;
+    --color-secondary-foreground: 222 47% 8%;
+
+    --color-accent:              262 80% 70%;
+    --color-accent-foreground:   222 47% 8%;
+
+    /* Neutros */
+    --color-muted:               215 28% 17%;
+    --color-muted-foreground:    215 20% 65%;
+
+    /* Bordes e inputs */
+    --color-border:              215 28% 20%;
+    --color-input:               215 28% 17%;
+    --color-ring:                217 91% 60%;
+
+    /* Estados semánticos (mantener intención, ajustar contraste) */
+    --color-success:             142 71% 45%;
+    --color-success-foreground:  0 0% 100%;
+    --color-success-bg:          142 71% 12%;
+
+    --color-warning:             38 92% 50%;
+    --color-warning-foreground:  38 92% 95%;
+    --color-warning-bg:          38 60% 15%;
+
+    --color-error:               0 84% 60%;
+    --color-error-foreground:    0 0% 100%;
+    --color-error-bg:            0 50% 15%;
+
+    --color-info:                199 89% 48%;
+    --color-info-foreground:     0 0% 100%;
+    --color-info-bg:             199 60% 15%;
+  }
+
+  /* Transición suave al cambiar de tema */
+  * {
+    transition-property: background-color, border-color, color;
+    transition-duration: 200ms;
+    transition-timing-function: ease;
+  }
+
+  /* Deshabilitar transición en elementos que no deben animarse */
+  .no-transition * {
+    transition: none !important;
+  }
+}
+```
+
+## Tailwind Config — `tailwind.config.ts`
+
+```typescript
+import type { Config } from 'tailwindcss';
+
+const config: Config = {
+  darkMode: ['class'],               // dark mode via clase .dark en <html>
+  content: ['./src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        // ── Fondos ──
+        background:   'hsl(var(--color-background))',
+        surface: {
+          DEFAULT:    'hsl(var(--color-surface))',
+          alt:        'hsl(var(--color-surface-alt))',
+        },
+        // ── Texto ──
+        foreground: {
+          DEFAULT:    'hsl(var(--color-foreground))',
+          muted:      'hsl(var(--color-foreground-muted))',
+        },
+        // ── Marca ──
+        primary: {
+          DEFAULT:    'hsl(var(--color-primary))',
+          hover:      'hsl(var(--color-primary-hover))',
+          foreground: 'hsl(var(--color-primary-foreground))',
+        },
+        secondary: {
+          DEFAULT:    'hsl(var(--color-secondary))',
+          foreground: 'hsl(var(--color-secondary-foreground))',
+        },
+        accent: {
+          DEFAULT:    'hsl(var(--color-accent))',
+          foreground: 'hsl(var(--color-accent-foreground))',
+        },
+        // ── Neutros ──
+        muted: {
+          DEFAULT:    'hsl(var(--color-muted))',
+          foreground: 'hsl(var(--color-muted-foreground))',
+        },
+        border:       'hsl(var(--color-border))',
+        input:        'hsl(var(--color-input))',
+        ring:         'hsl(var(--color-ring))',
+        // ── Estados ──
+        success: {
+          DEFAULT:    'hsl(var(--color-success))',
+          foreground: 'hsl(var(--color-success-foreground))',
+          bg:         'hsl(var(--color-success-bg))',
+        },
+        warning: {
+          DEFAULT:    'hsl(var(--color-warning))',
+          foreground: 'hsl(var(--color-warning-foreground))',
+          bg:         'hsl(var(--color-warning-bg))',
+        },
+        error: {
+          DEFAULT:    'hsl(var(--color-error))',
+          foreground: 'hsl(var(--color-error-foreground))',
+          bg:         'hsl(var(--color-error-bg))',
+        },
+        info: {
+          DEFAULT:    'hsl(var(--color-info))',
+          foreground: 'hsl(var(--color-info-foreground))',
+          bg:         'hsl(var(--color-info-bg))',
+        },
+      },
+      borderRadius: {
+        sm:   'var(--radius-sm)',
+        DEFAULT: 'var(--radius)',
+        lg:   'var(--radius-lg)',
+        xl:   'var(--radius-xl)',
+        full: 'var(--radius-full)',
+      },
+    },
+  },
+  plugins: [
+    require('@tailwindcss/forms'),
+  ],
+};
+export default config;
+```
+
+## `src/constants/colors.ts` — Referencia TypeScript
+
+```typescript
+// Para uso en lógica JS/TS donde no se pueden usar clases Tailwind
+// (ej: configuración de charts, canvas, animaciones JS)
+
+export const colors = {
+  background:        'hsl(var(--color-background))',
+  surface:           'hsl(var(--color-surface))',
+  foreground:        'hsl(var(--color-foreground))',
+  foregroundMuted:   'hsl(var(--color-foreground-muted))',
+  primary:           'hsl(var(--color-primary))',
+  primaryHover:      'hsl(var(--color-primary-hover))',
+  accent:            'hsl(var(--color-accent))',
+  muted:             'hsl(var(--color-muted))',
+  border:            'hsl(var(--color-border))',
+  success:           'hsl(var(--color-success))',
+  successBg:         'hsl(var(--color-success-bg))',
+  warning:           'hsl(var(--color-warning))',
+  warningBg:         'hsl(var(--color-warning-bg))',
+  error:             'hsl(var(--color-error))',
+  errorBg:           'hsl(var(--color-error-bg))',
+  info:              'hsl(var(--color-info))',
+  infoBg:            'hsl(var(--color-info-bg))',
+} as const;
+
+export type ColorToken = keyof typeof colors;
+```
+
+## Dark Mode con next-themes
+
+```tsx
+// src/components/providers/ThemeProvider.tsx
+'use client';
+import { ThemeProvider as NextThemesProvider } from 'next-themes';
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <NextThemesProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange={false}
+    >
+      {children}
+    </NextThemesProvider>
+  );
+}
+
+// src/components/shared/navigation/ThemeToggle.tsx
+'use client';
+import { useTheme } from 'next-themes';
+import { useTranslations } from 'next-intl';
+import { SunIcon, MoonIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils/cn';
+
+export function ThemeToggle({ className }: { className?: string }) {
+  const { theme, setTheme } = useTheme();
+  const t = useTranslations('navigation');
+  const [mounted, setMounted] = useState(false);
+
+  // Evitar hydration mismatch — renderizar solo en cliente
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return <div className="h-9 w-9" />;
+
+  return (
+    <button
+      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+      aria-label={t('toggleTheme')}
+      className={cn(
+        'flex h-9 w-9 items-center justify-center rounded-md',
+        'text-foreground-muted transition-colors',
+        'hover:bg-surface-alt hover:text-foreground',
+        'focus:outline-none focus:ring-2 focus:ring-ring',
+        className
+      )}
+    >
+      {theme === 'dark'
+        ? <SunIcon className="h-4 w-4" aria-hidden />
+        : <MoonIcon className="h-4 w-4" aria-hidden />
+      }
+    </button>
+  );
+}
+```
+
+## Patrones de clases Tailwind
+
+### Fondos y texto
+
+```
+bg-background          → fondo principal de la página
+bg-surface             → tarjetas, paneles, sidebars
+bg-surface-alt         → hover de items, separadores
+text-foreground        → texto principal
+text-foreground-muted  → texto secundario, placeholders
+```
+
+### Bordes y focus
+
+```
+border-border          → bordes estándar
+focus:ring-2 focus:ring-ring focus:ring-offset-2    → focus accesible
+```
+
+### Estados semánticos
+
+```
+bg-success text-success-foreground    → mensajes de éxito
+bg-success-bg text-success           → fondo sutil de éxito
+bg-warning-bg text-warning           → fondo sutil de advertencia
+bg-error-bg text-error               → fondo sutil de error
+```
+
+### Responsivo mobile-first
+
+```
+// Siempre empezar desde móvil y agregar breakpoints progresivos
+className="
+  text-sm md:text-base              // texto
+  grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3   // grid
+  p-4 md:p-6 lg:p-8                 // padding
+  flex-col md:flex-row              // dirección
+  gap-3 md:gap-6                    // espaciado
+"
+```

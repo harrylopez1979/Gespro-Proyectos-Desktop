@@ -1,0 +1,231 @@
+---
+alwaysApply: true
+---
+
+---
+description: Estándares de seguridad obligatorios. Aplica a todo el proyecto siempre.
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# 010 — SEGURIDAD
+
+## Variables de entorno — validación obligatoria al startup
+
+```typescript
+// src/lib/env.ts — Si falta una variable, la app NO arranca. Mejor fallar rápido.
+
+import { z } from 'zod';
+
+const envSchema = z.object({
+  // Entorno
+  NODE_ENV: z.enum(['development', 'test', 'production']),
+
+  // Base de datos SQL Server
+  DATABASE_URL: z.string()
+    .min(1, 'DATABASE_URL es requerida')
+    .includes('sqlserver', { message: 'DATABASE_URL debe ser una conexión de SQL Server' }),
+
+  // Auth.js
+  NEXTAUTH_URL:    z.string().url('NEXTAUTH_URL debe ser una URL válida'),
+  NEXTAUTH_SECRET: z.string().min(32, 'NEXTAUTH_SECRET debe tener al menos 32 caracteres'),
+
+  // Google OAuth
+  GOOGLE_CLIENT_ID:      z.string().min(1, 'GOOGLE_CLIENT_ID es requerida'),
+  GOOGLE_CLIENT_SECRET:  z.string().min(1, 'GOOGLE_CLIENT_SECRET es requerida'),
+  GOOGLE_ALLOWED_DOMAIN: z.string().min(1, 'GOOGLE_ALLOWED_DOMAIN es requerida'),
+});
+
+// Lanza error detallado si falta alguna variable
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('❌ Variables de entorno inválidas:');
+  console.error(parsed.error.flatten().fieldErrors);
+  process.exit(1); // No iniciar la app con configuración incompleta
+}
+
+export const env = parsed.data;
+```
+
+```bash
+# .env.example — commitear este archivo (sin valores reales)
+NODE_ENV=development
+
+DATABASE_URL="sqlserver://HOST:1433;database=DB_NAME;user=USER;password=PASS;encrypt=true"
+
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET=""  # openssl rand -base64 32
+
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+GOOGLE_ALLOWED_DOMAIN="empresa.com"
+```
+
+## Headers de seguridad HTTP
+
+```javascript
+// next.config.js
+
+const securityHeaders = [
+  // Prevenir clickjacking
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+
+  // Prevenir MIME type sniffing
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+
+  // Prefetch DNS
+  { key: 'X-DNS-Prefetch-Control', value: 'on' },
+
+  // Referrer policy
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+
+  // Deshabilitar features del browser no necesarias
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+  },
+
+  // HSTS — solo en producción con HTTPS
+  {
+    key: 'Strict-Transport-Security',
+    value: 'max-age=31536000; includeSubDomains',
+  },
+
+  // Content Security Policy
+  {
+    key: 'Content-Security-Policy',
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://accounts.google.com",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: https: blob:",
+      "font-src 'self'",
+      "connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com",
+      "frame-src https://accounts.google.com",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join('; '),
+  },
+];
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: securityHeaders,
+      },
+    ];
+  },
+
+  // Prevenir exponer información del servidor
+  poweredByHeader: false,
+
+  // Comprimir respuestas
+  compress: true,
+};
+
+module.exports = nextConfig;
+```
+
+## Reglas de validación y sanitización
+
+```typescript
+// ✅ TODA entrada del usuario se valida con Zod antes de procesarla
+// Nunca confiar en datos del cliente
+
+// ✅ Sanitizar strings — siempre usar .trim()
+z.string().min(1).max(500).trim()
+
+// ✅ Normalizar emails
+z.string().email().toLowerCase().trim()
+
+// ✅ Validar IDs de URL antes de buscar en DB
+// src/app/[locale]/(app)/users/[id]/page.tsx
+import { z } from 'zod';
+
+const paramsSchema = z.object({
+  id: z.string().uuid('ID de URL inválido'),
+});
+
+export default async function UserPage({ params }: { params: { id: string } }) {
+  const { id } = paramsSchema.parse(params); // lanza error si no es UUID válido
+  const user = await api.users.byId.query({ id });
+  // ...
+}
+
+// ✅ Limitar tamaño de uploads
+const fileSchema = z.object({
+  name: z.string(),
+  size: z.number().max(5 * 1024 * 1024, 'El archivo no puede superar 5MB'),
+  type: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+});
+```
+
+## Acceso a datos — Principio de mínimo privilegio
+
+```typescript
+// ✅ Seleccionar solo los campos necesarios — nunca exponer campos sensibles
+const user = await prisma.user.findUnique({
+  where: { id },
+  select: {
+    id:    true,
+    name:  true,
+    email: true,
+    role:  true,
+    // NO incluir: access_token, refresh_token, etc.
+  },
+});
+
+// ✅ Verificar propiedad antes de operar sobre un recurso
+const resource = await prisma.resource.findUnique({ where: { id: input.id } });
+if (!resource) throw new TRPCError({ code: 'NOT_FOUND' });
+if (resource.userId !== ctx.user.id && ctx.user.role !== 'ADMIN') {
+  throw new TRPCError({ code: 'FORBIDDEN' });
+}
+
+// ✅ El usuario de SQL Server en producción solo tiene permisos necesarios
+// Crear un usuario DB con solo SELECT, INSERT, UPDATE, DELETE
+// NO usar sa ni admin para la aplicación
+```
+
+## Logging seguro
+
+```typescript
+// src/lib/utils/logger.ts
+import pino from 'pino';
+import { env } from '@/lib/env';
+
+export const logger = pino({
+  level: env.NODE_ENV === 'production' ? 'info' : 'debug',
+  // En producción: JSON estructurado para ingestión por herramientas de log
+  // En desarrollo: pretty print legible
+  transport: env.NODE_ENV !== 'production'
+    ? { target: 'pino-pretty', options: { colorize: true } }
+    : undefined,
+});
+
+// ✅ Log de acciones sensibles
+logger.info({ userId: ctx.user.id, action: 'deleteUser', targetId: input.id }, 'User deleted');
+
+// ❌ NUNCA loggear datos sensibles
+logger.info({ password: input.password });     // PROHIBIDO
+logger.info({ accessToken: session.token });   // PROHIBIDO
+logger.info({ connectionString: env.DATABASE_URL }); // PROHIBIDO
+```
+
+## Checklist de seguridad antes de cada deploy
+
+```
+□ npm audit --production   → Sin vulnerabilidades críticas o altas
+□ .env no está en git      → Verificar .gitignore
+□ NEXTAUTH_SECRET generado con openssl rand -base64 32
+□ SQL Server con usuario de mínimos privilegios
+□ DATABASE_URL con encrypt=true en producción
+□ GOOGLE_ALLOWED_DOMAIN configurado con el dominio corporativo
+□ Headers de seguridad activos (verificar con securityheaders.com)
+□ Sin console.log con datos sensibles en código de producción
+□ Rate limiting activo en rutas de auth
+```

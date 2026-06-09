@@ -1,0 +1,185 @@
+---
+alwaysApply: true
+---
+
+---
+description: Estructura de carpetas y módulos del proyecto. Seguir siempre esta organización.
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# 002 — ESTRUCTURA DE CARPETAS Y MÓDULOS
+
+## Árbol completo del proyecto
+
+```
+mi-proyecto/
+├── .cursor/
+│   └── rules/                    # Estas reglas
+├── .husky/                       # Git hooks pre-commit
+├── prisma/
+│   ├── schema.prisma             # Esquema de base de datos
+│   ├── migrations/               # Migraciones generadas por Prisma
+│   └── seed.ts                   # Datos iniciales para desarrollo
+├── public/
+│   ├── favicon.ico
+│   └── robots.txt
+├── src/
+│   ├── app/                      # Next.js App Router (SOLO rutas y layouts)
+│   │   ├── [locale]/             # Segmento dinámico de idioma (es | en)
+│   │   │   ├── (auth)/           # Grupo de rutas públicas — sin layout de app
+│   │   │   │   ├── login/
+│   │   │   │   │   └── page.tsx
+│   │   │   │   └── layout.tsx
+│   │   │   ├── (app)/            # Grupo de rutas privadas — con layout de app
+│   │   │   │   ├── dashboard/
+│   │   │   │   │   └── page.tsx
+│   │   │   │   ├── [feature]/    # Una carpeta por módulo de negocio
+│   │   │   │   │   ├── page.tsx
+│   │   │   │   │   └── [id]/
+│   │   │   │   │       └── page.tsx
+│   │   │   │   └── layout.tsx    # Layout con sidebar, navbar, etc.
+│   │   │   ├── layout.tsx        # Layout raíz con providers
+│   │   │   └── page.tsx          # Landing / redirect
+│   │   ├── api/
+│   │   │   ├── trpc/
+│   │   │   │   └── [trpc]/
+│   │   │   │       └── route.ts  # Handler de tRPC — NO agregar lógica aquí
+│   │   │   └── auth/
+│   │   │       └── [...nextauth]/
+│   │   │           └── route.ts  # Handler de Auth.js
+│   │   └── globals.css           # Solo importa Tailwind — estilos en styles/
+│   │
+│   ├── components/
+│   │   ├── ui/                   # shadcn/ui — NO MODIFICAR. Solo agregar via CLI.
+│   │   │   ├── button.tsx
+│   │   │   ├── input.tsx
+│   │   │   └── ...
+│   │   ├── shared/               # Componentes reutilizables entre features
+│   │   │   ├── layouts/
+│   │   │   │   ├── AppLayout.tsx
+│   │   │   │   ├── AuthLayout.tsx
+│   │   │   │   └── Sidebar.tsx
+│   │   │   ├── navigation/
+│   │   │   │   ├── Navbar.tsx
+│   │   │   │   └── Breadcrumb.tsx
+│   │   │   └── feedback/
+│   │   │       ├── LoadingSpinner.tsx
+│   │   │       ├── ErrorBoundary.tsx
+│   │   │       └── EmptyState.tsx
+│   │   └── features/             # Componentes específicos de cada módulo
+│   │       └── [feature-name]/   # Ej: users/, products/, reports/
+│   │           ├── [Feature]List.tsx
+│   │           ├── [Feature]Card.tsx
+│   │           ├── [Feature]Form.tsx
+│   │           └── [Feature]Detail.tsx
+│   │
+│   ├── server/                   # Código que SOLO corre en el servidor
+│   │   ├── trpc.ts               # Inicialización tRPC (t, router, procedure)
+│   │   ├── context.ts            # Contexto tRPC (sesión + instancia Prisma)
+│   │   ├── root.router.ts        # Router raíz que combina todos los sub-routers
+│   │   └── routers/              # Un archivo por dominio de negocio
+│   │       ├── auth.router.ts
+│   │       ├── users.router.ts
+│   │       └── [domain].router.ts
+│   │
+│   ├── lib/                      # Utilidades y configuraciones de librerías
+│   │   ├── auth/
+│   │   │   └── auth.config.ts    # Configuración Auth.js (providers, callbacks)
+│   │   ├── db/
+│   │   │   └── prisma.ts         # Singleton de Prisma Client
+│   │   ├── trpc/
+│   │   │   ├── client.ts         # Cliente tRPC para componentes Client
+│   │   │   ├── server.ts         # Cliente tRPC para Server Components
+│   │   │   └── react.tsx         # Provider TanStack Query + tRPC
+│   │   ├── env.ts                # Variables de entorno validadas con Zod
+│   │   └── utils/
+│   │       ├── cn.ts             # Función cn() para clsx + tailwind-merge
+│   │       ├── format.ts         # Formateo de fechas, moneda, números
+│   │       └── errors.ts         # Manejo centralizado de errores
+│   │
+│   ├── hooks/                    # Custom React hooks (solo lógica, sin JSX)
+│   │   ├── useDebounce.ts
+│   │   ├── useLocalStorage.ts
+│   │   └── use[Feature].ts       # Hooks por dominio
+│   │
+│   ├── stores/                   # Estado global con Zustand (solo UI state)
+│   │   ├── ui.store.ts           # Estado UI global (sidebar, modales, etc.)
+│   │   └── [feature].store.ts
+│   │
+│   ├── types/                    # Tipos TypeScript globales y compartidos
+│   │   ├── index.ts              # Re-exporta todos los tipos
+│   │   ├── api.types.ts          # Tipos de respuestas de API
+│   │   └── [domain].types.ts     # Tipos por dominio
+│   │
+│   ├── constants/                # Valores constantes del proyecto
+│   │   ├── colors.ts             # Paleta de colores (mapea a CSS vars)
+│   │   ├── assets.ts             # Rutas a imágenes e íconos
+│   │   └── app.constants.ts      # Constantes generales (paginación, límites, etc.)
+│   │
+│   ├── styles/
+│   │   └── globals.css           # Variables CSS, @layer base, fuentes
+│   │
+│   ├── messages/                 # Archivos de internacionalización
+│   │   ├── es.json               # Español (idioma principal)
+│   │   └── en.json               # Inglés
+│   │
+│   └── middleware.ts             # Auth guard + i18n routing (Next.js middleware)
+│
+├── .env.local                    # Variables locales — NO commitear
+├── .env.example                  # Template de variables — SÍ commitear
+├── .gitignore
+├── .eslintrc.json
+├── .prettierrc
+├── next.config.js
+├── tailwind.config.ts
+├── tsconfig.json
+└── package.json
+```
+
+## Reglas de organización
+
+### ✅ Qué va en cada carpeta
+
+**`app/`** — Solo archivos de ruta Next.js: `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`. Cero lógica de negocio.
+
+**`components/ui/`** — Exclusivamente componentes instalados via `npx shadcn-ui add [component]`. No modificar estos archivos manualmente.
+
+**`components/shared/`** — Componentes usados en 2+ features distintas. Si solo lo usa una feature, va en `components/features/[feature]/`.
+
+**`components/features/[feature]/`** — Componentes que pertenecen a un solo módulo de negocio. Si el componente crece, subdividir en subcarpetas.
+
+**`server/`** — Todo lo que solo corre en Node.js: acceso a DB, lógica de negocio, routers tRPC. Importar desde el cliente está prohibido (Next.js lo detecta).
+
+**`lib/`** — Wrappers y configuraciones de librerías externas. No contiene lógica de negocio.
+
+**`hooks/`** — Solo lógica reutilizable con hooks de React. Si el hook es específico de una feature, colocarlo junto a la feature.
+
+**`stores/`** — Estado UI global (sidebar abierto/cerrado, tema, notificaciones temporales). El estado del servidor NO va aquí — va en el cache de TanStack Query.
+
+**`types/`** — Tipos compartidos entre múltiples módulos. Los tipos locales de un componente van en el mismo archivo.
+
+### ❌ Anti-patrones prohibidos
+
+```
+❌ Importar desde 'server/' en un Client Component ('use client')
+❌ Colocar lógica de negocio en archivos de app/ (page.tsx, layout.tsx)
+❌ Modificar archivos en components/ui/ manualmente
+❌ Crear un archivo utils.ts genérico enorme — dividir por responsabilidad
+❌ Anidar más de 3 niveles de carpetas en components/features/
+❌ Colocar constantes directamente en componentes en lugar de en constants/
+```
+
+## Naming de archivos
+
+```
+Componentes React:     PascalCase.tsx         → UserProfileCard.tsx
+Hooks:                 camelCase.ts            → useUserProfile.ts
+Stores Zustand:        camelCase.store.ts      → ui.store.ts
+tRPC Routers:          camelCase.router.ts     → users.router.ts
+Tipos:                 camelCase.types.ts      → user.types.ts
+Utilidades:            camelCase.ts            → formatDate.ts
+Constantes:            camelCase.constants.ts  → app.constants.ts
+Tests:                 [nombre].test.ts(x)     → UserCard.test.tsx
+Rutas Next.js:         kebab-case/page.tsx     → user-profile/page.tsx
+```

@@ -1,0 +1,273 @@
+---
+alwaysApply: true
+---
+
+---
+description: Reglas para Prisma ORM, SQL Server, modelos, migraciones y queries seguros.
+globs: ["**/prisma/**", "**/db/**", "**/*.prisma"]
+alwaysApply: false
+---
+
+# 006 — BASE DE DATOS CON PRISMA + SQL SERVER
+
+## Conexión y configuración
+
+```prisma
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+```
+
+```bash
+# .env.local — formato de conexión SQL Server con Prisma
+# Opciones de seguridad: encrypt=true, trustServerCertificate según entorno
+DATABASE_URL="sqlserver://HOST:1433;database=NOMBRE_DB;user=USUARIO;password=PASSWORD;encrypt=true;trustServerCertificate=false"
+
+# Para desarrollo local con certificado autofirmado
+DATABASE_URL="sqlserver://localhost:1433;database=dev_db;user=sa;password=Dev@12345;encrypt=true;trustServerCertificate=true"
+```
+
+## Singleton de Prisma Client
+
+```typescript
+// src/lib/db/prisma.ts
+// NUNCA crear new PrismaClient() fuera de este archivo
+
+import { PrismaClient } from '@prisma/client';
+import { env } from '@/lib/env';
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
+
+export const prisma =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    log:
+      env.NODE_ENV === 'development'
+        ? ['query', 'error', 'warn']
+        : ['error'],
+  });
+
+if (env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma;
+}
+```
+
+## Schema completo del proyecto
+
+```prisma
+// prisma/schema.prisma — modelos del sistema
+
+// ── AUTENTICACIÓN (requerido por Auth.js) ─────────────────────────
+
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(USER)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ── ENUMS ──────────────────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  USER
+  VIEWER
+}
+```
+
+## Reglas de queries con Prisma
+
+### ✅ Queries correctas
+
+```typescript
+// ✅ Seleccionar solo los campos necesarios (no traer todo)
+const user = await prisma.user.findUnique({
+  where: { id },
+  select: {
+    id: true,
+    name: true,
+    email: true,
+    role: true,
+    // NO incluir image, tokens, etc. si no se necesitan
+  },
+});
+
+// ✅ Verificar existencia antes de operar
+const existing = await prisma.user.findUnique({ where: { email } });
+if (existing) throw new TRPCError({ code: 'CONFLICT' });
+
+// ✅ Transacciones para operaciones múltiples relacionadas
+const [user, profile] = await prisma.$transaction([
+  prisma.user.create({ data: userData }),
+  prisma.profile.create({ data: profileData }),
+]);
+
+// ✅ Paginación con skip/take + count
+const [items, total] = await Promise.all([
+  prisma.user.findMany({ skip, take: limit, orderBy: { createdAt: 'desc' } }),
+  prisma.user.count({ where }),
+]);
+
+// ✅ Soft delete — nunca borrar datos críticos definitivamente
+await prisma.user.update({
+  where: { id },
+  data: { isActive: false, updatedAt: new Date() },
+});
+```
+
+### ❌ Queries prohibidas
+
+```typescript
+// ❌ SQL raw directo — solo si es absolutamente inevitable
+await prisma.$executeRaw`DELETE FROM users WHERE id = ${id}`; // PROHIBIDO
+
+// ✅ Si se necesita SQL raw, usar queryRaw con template (previene SQL injection)
+// Solo en casos donde Prisma no pueda hacer la query
+const result = await prisma.$queryRaw<User[]>`
+  SELECT id, name, email FROM users WHERE id = ${userId}
+`;
+
+// ❌ Traer todos los registros sin paginación
+await prisma.user.findMany(); // puede traer millones de registros
+
+// ✅ Siempre paginar
+await prisma.user.findMany({ take: 100, skip: 0 });
+
+// ❌ N+1 queries — cargar relaciones en loop
+for (const order of orders) {
+  const user = await prisma.user.findUnique({ where: { id: order.userId } });
+}
+
+// ✅ Usar include o select para cargar relaciones en una sola query
+const orders = await prisma.order.findMany({
+  include: { user: { select: { id: true, name: true } } },
+});
+```
+
+## Convenciones de modelos Prisma
+
+```
+- Nombres de modelos: PascalCase singular         → User, Product, OrderItem
+- Nombres de tablas (@@map): snake_case plural    → users, products, order_items
+- Campos: camelCase                               → createdAt, updatedAt, userId
+- Columnas en DB (@@map en campo): snake_case     → created_at
+- IDs: siempre String con @default(uuid())        → no usar autoincrement
+- Timestamps: siempre incluir createdAt/updatedAt
+- Soft delete: campo isActive Boolean @default(true)
+- Relaciones: siempre definir onDelete explícito
+```
+
+## Migraciones
+
+```bash
+# Crear nueva migración (durante desarrollo)
+npx prisma migrate dev --name descripcion_del_cambio
+
+# Aplicar migraciones en producción (CI/CD)
+npx prisma migrate deploy
+
+# Ver estado de migraciones
+npx prisma migrate status
+
+# Generar cliente después de cambios en schema
+npx prisma generate
+
+# Abrir Prisma Studio (explorar datos en desarrollo)
+npx prisma studio
+```
+
+## Seeds para desarrollo
+
+```typescript
+// prisma/seed.ts
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  // Crear usuario admin para desarrollo
+  await prisma.user.upsert({
+    where: { email: 'admin@empresa.com' },
+    update: {},
+    create: {
+      email: 'admin@empresa.com',
+      name: 'Administrador',
+      role: 'ADMIN',
+    },
+  });
+
+  console.log('✅ Seed completado');
+}
+
+main()
+  .catch(console.error)
+  .finally(() => prisma.$disconnect());
+```
+
+```json
+// package.json — registrar script de seed
+{
+  "prisma": {
+    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
+  }
+}
+```

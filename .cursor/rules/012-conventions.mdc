@@ -1,0 +1,214 @@
+---
+alwaysApply: true
+---
+
+---
+description: Convenciones de código, nomenclatura, commits y principios de código limpio.
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# 012 — CONVENCIONES Y CÓDIGO LIMPIO
+
+## Nomenclatura — tabla de referencia rápida
+
+| Tipo | Convención | Correcto | Incorrecto |
+|------|-----------|----------|------------|
+| Componente React | PascalCase | `UserProfileCard.tsx` | `userProfileCard.tsx` |
+| Hook personalizado | camelCase con `use` | `useUserProfile.ts` | `UserProfile.ts`, `getUserProfile.ts` |
+| tRPC Router | camelCase + Router | `users.router.ts` | `UsersRouter.ts`, `usersAPI.ts` |
+| Store Zustand | camelCase + store | `ui.store.ts` | `UIStore.ts` |
+| Tipo / Interface | PascalCase | `UserProfileProps` | `userProfileProps`, `IUserProfile` |
+| Constante | UPPER_SNAKE_CASE | `MAX_UPLOAD_SIZE` | `maxUploadSize`, `MaxUploadSize` |
+| Variable/función | camelCase | `currentUser`, `getUserById` | `CurrentUser`, `get_user_by_id` |
+| Archivo de ruta | kebab-case | `user-profile/page.tsx` | `UserProfile/page.tsx` |
+| Archivo de utilidad | camelCase | `formatCurrency.ts` | `format-currency.ts` |
+| Enum / const object | PascalCase | `UserRole` | `USER_ROLE`, `userRole` |
+
+## Interfaces vs Types en TypeScript
+
+```typescript
+// ✅ Interface para formas de objetos (props, entidades)
+interface UserCardProps {
+  user: User;
+  onSelect?: (id: string) => void;
+}
+
+interface ApiResponse<T> {
+  data: T;
+  success: boolean;
+  message?: string;
+}
+
+// ✅ Type para unions, intersecciones y tipos derivados
+type Theme = 'light' | 'dark' | 'system';
+type UserId = string;
+type UserWithRole = User & { role: UserRole };
+type CreateUserInput = z.infer<typeof createUserSchema>;
+```
+
+## Funciones y métodos
+
+```typescript
+// ✅ Nombres de funciones: verbo + sustantivo descriptivo
+getUserById()          // no: getUser(), fetchUser()
+createUserAccount()    // no: create(), newUser()
+validateEmailFormat()  // no: check(), isValid()
+formatCurrencyCOP()    // no: format(), toCurrency()
+handleFormSubmit()     // no: submit(), handle()
+
+// ✅ Funciones pequeñas — una sola responsabilidad
+// Si una función tiene más de 30 líneas, evaluar si se puede dividir
+
+// ✅ Retorno explícito en funciones públicas de módulo
+export function calculateDiscount(price: number, rate: number): number {
+  if (rate < 0 || rate > 1) throw new Error('La tasa debe estar entre 0 y 1');
+  return price * (1 - rate);
+}
+
+// ✅ Evitar flags booleanos como parámetros — crear funciones separadas
+// ❌ getUserData(id, true)        ← ¿Qué significa true?
+// ✅ getUserWithDetails(id)       ← Nombre descriptivo
+// ✅ getUserBasicInfo(id)         ← Nombre descriptivo
+```
+
+## Comentarios
+
+```typescript
+// ✅ Comentar el POR QUÉ, no el QUÉ (el qué lo dice el código)
+// Auth.js requiere que el adapter use el mismo cliente de Prisma
+// para evitar "too many connections" en desarrollo
+const adapter = PrismaAdapter(prisma);
+
+// ✅ TODO con ticket o explicación
+// TODO: Implementar paginación cursor-based cuando los registros superen 10k
+// TODO(#123): Agregar cache de Redis para mejorar performance de listados
+
+// ❌ Comentarios obvios que solo repiten el código
+// Incrementar el contador
+counter++;
+
+// ❌ Código comentado — usar git para historial
+// const oldImplementation = ...
+```
+
+## Commits — Conventional Commits
+
+Formato: `tipo(scope): descripción corta en imperativo`
+
+```bash
+# Tipos válidos
+feat(users):     agregar filtro por rol en listado de usuarios
+fix(auth):       corregir redirección después de logout
+refactor(db):    extraer lógica de paginación a función reutilizable
+docs(readme):    agregar instrucciones de configuración de Google OAuth
+chore(deps):     actualizar Prisma a v5.14
+style(button):   corregir alineación de ícono en botón primario
+test(users):     agregar tests para eliminación de usuario
+perf(query):     optimizar query de listado con índice en email
+
+# ✅ Correctos
+git commit -m "feat(users): agregar búsqueda por nombre y email"
+git commit -m "fix(auth): corregir sesión expirada en rutas protegidas"
+git commit -m "refactor(trpc): dividir router de usuarios en módulos"
+
+# ❌ Incorrectos
+git commit -m "fix"
+git commit -m "cambios varios"
+git commit -m "WIP"
+git commit -m "arreglé cosas"
+```
+
+## Pre-commit hooks con Husky
+
+```json
+// .husky/pre-commit
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+npx lint-staged
+```
+
+```json
+// package.json
+{
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write",
+      "vitest related --run"
+    ],
+    "*.{json,css,md}": "prettier --write"
+  }
+}
+```
+
+## ESLint — `.eslintrc.json`
+
+```json
+{
+  "extends": [
+    "next/core-web-vitals",
+    "plugin:@typescript-eslint/recommended-type-checked",
+    "plugin:security/recommended"
+  ],
+  "plugins": ["@typescript-eslint", "security"],
+  "rules": {
+    "@typescript-eslint/no-explicit-any":          "error",
+    "@typescript-eslint/no-unused-vars":           "error",
+    "@typescript-eslint/explicit-function-return-type": "warn",
+    "@typescript-eslint/no-floating-promises":     "error",
+    "no-console":                                  ["warn", { "allow": ["warn", "error"] }],
+    "prefer-const":                                "error",
+    "no-var":                                      "error"
+  }
+}
+```
+
+## Prettier — `.prettierrc`
+
+```json
+{
+  "semi": true,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "plugins": ["prettier-plugin-tailwindcss"]
+}
+```
+
+## Principios generales de arquitectura limpia
+
+```
+SRP — Single Responsibility: un archivo, una razón para cambiar
+DRY — Don't Repeat Yourself: extraer al tercer uso de la misma lógica
+YAGNI — You Aren't Gonna Need It: no agregar abstracciones "por si acaso"
+KISS — Keep It Simple: la solución más simple que funcione es la correcta
+
+Reglas prácticas:
+- Si un componente supera 200 líneas → dividirlo
+- Si una función tiene más de 3 parámetros → usar un objeto de opciones
+- Si hay lógica duplicada en 3+ lugares → extraer a utilidad o hook
+- Si un archivo importa de más de 10 módulos → evaluar dividirlo
+- Si un PR tiene más de 400 líneas cambiadas → dividirlo en PRs más pequeños
+```
+
+## Checklist de revisión de código (PR)
+
+```
+□ ¿TypeScript strict sin errores? (tsc --noEmit)
+□ ¿ESLint sin warnings críticos? (eslint .)
+□ ¿Tests pasan? (vitest run)
+□ ¿Sin strings hardcodeados en JSX?
+□ ¿Sin colores hardcodeados en Tailwind o CSS?
+□ ¿Sin console.log en código de producción?
+□ ¿Sin `any` en TypeScript?
+□ ¿Nuevos strings en es.json Y en.json?
+□ ¿Nuevos assets referenciados en constants/assets.ts?
+□ ¿Toda entrada del usuario validada con Zod?
+□ ¿Variables de entorno nuevas en .env.example?
+□ ¿Mobile-first en componentes nuevos?
+□ ¿Accesibilidad: alt en imágenes, aria-label en iconos, tabIndex?
+```

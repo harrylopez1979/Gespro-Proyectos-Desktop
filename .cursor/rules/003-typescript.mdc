@@ -1,0 +1,205 @@
+---
+alwaysApply: true
+---
+
+---
+description: Reglas de TypeScript estricto. Aplica a todos los archivos .ts y .tsx del proyecto.
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: false
+---
+
+# 003 — TYPESCRIPT ESTRICTO
+
+## Configuración obligatoria
+
+```json
+// tsconfig.json — NO relajar ninguna de estas opciones
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": false,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+## Tipos: reglas obligatorias
+
+### ❌ Prohibido: `any`
+
+```typescript
+// ❌ NUNCA — elimina toda seguridad de tipos
+const data: any = await fetch('/api/users');
+function process(input: any) { ... }
+const result = response as any;
+
+// ✅ Usar unknown + type narrowing
+const data: unknown = await response.json();
+if (isUser(data)) {
+  console.log(data.email); // TypeScript sabe que es User
+}
+
+// ✅ Usar el tipo correcto inferido por Prisma o Zod
+const user = await prisma.user.findUnique({ where: { id } });
+// user es User | null — TypeScript lo infiere automáticamente
+```
+
+### ✅ Inferir tipos desde Zod y Prisma
+
+```typescript
+// ✅ Inferir tipos desde Zod schemas (fuente de verdad)
+const createUserSchema = z.object({
+  name:  z.string().min(2).max(100).trim(),
+  email: z.string().email().toLowerCase(),
+  role:  z.enum(['ADMIN', 'USER', 'VIEWER']),
+});
+
+type CreateUserInput = z.infer<typeof createUserSchema>;
+// No crear el tipo manualmente — siempre inferirlo del schema
+
+// ✅ Inferir tipos desde Prisma
+import type { User, Prisma } from '@prisma/client';
+
+// Tipo de usuario con relaciones incluidas
+type UserWithAccounts = Prisma.UserGetPayload<{
+  include: { accounts: true }
+}>;
+```
+
+### ✅ Tipado de props de componentes
+
+```typescript
+// ✅ Interface para props (preferir interface sobre type para objetos)
+interface UserCardProps {
+  user: Pick<User, 'id' | 'name' | 'email' | 'image'>;
+  onSelect: (id: string) => void;
+  isSelected?: boolean;
+  className?: string;
+}
+
+// ✅ Type para unions y primitivos
+type Theme = 'light' | 'dark' | 'system';
+type UserId = string & { readonly __brand: 'UserId' }; // branded type
+
+// ✅ Componentes con children tipados correctamente
+interface LayoutProps {
+  children: React.ReactNode;
+  title?: string;
+}
+```
+
+### ✅ Manejo de null y undefined
+
+```typescript
+// ✅ Verificar antes de usar (noUncheckedIndexedAccess activo)
+const users = await prisma.user.findMany();
+const firstUser = users[0]; // tipo: User | undefined
+if (!firstUser) return;
+console.log(firstUser.email); // seguro
+
+// ✅ Optional chaining y nullish coalescing
+const displayName = user?.name ?? 'Usuario anónimo';
+const avatar = user?.image ?? images.placeholders.avatar;
+
+// ✅ Type guards explícitos
+function isApiError(value: unknown): value is ApiError {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'message' in value &&
+    typeof (value as ApiError).message === 'string'
+  );
+}
+```
+
+### ✅ Enums: usar `const` objects en lugar de TypeScript enums
+
+```typescript
+// ❌ TypeScript enum — genera código en runtime, difícil de iterar
+enum UserRole {
+  ADMIN = 'ADMIN',
+  USER = 'USER',
+}
+
+// ✅ Const object — tree-shakeable, Zod-compatible
+export const UserRole = {
+  ADMIN: 'ADMIN',
+  USER: 'USER',
+  VIEWER: 'VIEWER',
+} as const;
+
+export type UserRole = typeof UserRole[keyof typeof UserRole];
+// Tipo: 'ADMIN' | 'USER' | 'VIEWER'
+```
+
+### ✅ Funciones: siempre tipar el retorno explícitamente en funciones públicas
+
+```typescript
+// ✅ Retorno explícito en funciones de servicio y utilidades
+export async function getUserById(id: string): Promise<User | null> {
+  return prisma.user.findUnique({ where: { id } });
+}
+
+// ✅ Retorno explícito en Server Actions
+export async function createUserAction(
+  input: CreateUserInput
+): Promise<{ success: true; user: User } | { success: false; error: string }> {
+  // ...
+}
+
+// Las arrow functions simples pueden inferir el tipo de retorno
+const double = (n: number) => n * 2; // retorno inferido como number — OK
+```
+
+### ✅ Imports: solo importar lo necesario
+
+```typescript
+// ✅ Named imports
+import { useState, useCallback } from 'react';
+import type { User } from '@prisma/client'; // import type para solo tipos
+
+// ✅ Path aliases — siempre usar @/ en lugar de rutas relativas largas
+import { prisma } from '@/lib/db/prisma';
+import { UserCard } from '@/components/features/users/UserCard';
+import type { CreateUserInput } from '@/types/user.types';
+
+// ❌ Rutas relativas largas
+import { prisma } from '../../../../lib/db/prisma';
+```
+
+## Utilidad `cn()` — obligatoria para clases Tailwind condicionales
+
+```typescript
+// src/lib/utils/cn.ts
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs));
+}
+
+// Uso en componentes
+className={cn(
+  'base-classes rounded-lg p-4',
+  isActive && 'bg-primary text-primary-foreground',
+  isDisabled && 'opacity-50 cursor-not-allowed',
+  className // prop externa siempre al final para poder overridear
+)}
+```

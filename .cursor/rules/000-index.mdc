@@ -1,0 +1,43 @@
+---
+alwaysApply: true
+---
+
+---
+description: Índice maestro de reglas del proyecto. Se aplica siempre a cualquier archivo.
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# 📋 CURSOR RULES — ÍNDICE MAESTRO
+# Stack: Next.js 14 · TypeScript · Tailwind · tRPC · Prisma · SQL Server · Auth.js · next-intl
+# Migración: Aplicación de escritorio .NET → Web moderna
+
+## Archivos de reglas activos
+
+| Archivo | Dominio | Se aplica en |
+|---------|---------|-------------|
+| `001-stack.mdc` | Stack tecnológico y decisiones de arquitectura | Siempre |
+| `002-structure.mdc` | Estructura de carpetas y módulos | Siempre |
+| `003-typescript.mdc` | TypeScript estricto y patrones de tipado | `**/*.ts`, `**/*.tsx` |
+| `004-components.mdc` | Componentes React, Server vs Client | `**/*.tsx` |
+| `005-api-trpc.mdc` | tRPC routers, procedures y validación Zod | `**/server/**`, `**/api/**` |
+| `006-database.mdc` | Prisma ORM, SQL Server, modelos y queries | `**/prisma/**`, `**/db/**` |
+| `007-auth.mdc` | Auth.js v5, Google OAuth, protección de rutas | `**/auth/**`, `**/middleware*` |
+| `008-i18n.mdc` | Internacionalización ES/EN, strings, next-intl | `**/messages/**`, `**/*.tsx` |
+| `009-styling.mdc` | Tailwind CSS, colores, dark mode, design tokens | `**/*.css`, `**/*.tsx` |
+| `010-security.mdc` | Seguridad, validación, headers, env vars | Siempre |
+| `011-testing.mdc` | Tests unitarios, integración y E2E | `**/*.test.*`, `**/*.spec.*` |
+| `012-conventions.mdc` | Nomenclatura, commits, código limpio | Siempre |
+
+## Principios transversales (aplican SIEMPRE)
+
+1. **NUNCA hardcodear colores** → usar variables CSS del sistema de diseño
+2. **NUNCA hardcodear strings** → usar next-intl, crear en ES y EN simultáneamente
+3. **NUNCA usar `any` en TypeScript** → usar `unknown` + type narrowing
+4. **NUNCA SQL raw directo** → usar Prisma ORM siempre
+5. **NUNCA exponer secretos** → validar todas las env vars con Zod al startup
+6. **NUNCA lógica de negocio en componentes** → mover a tRPC routers o server actions
+7. **SIEMPRE mobile-first** → diseñar para móvil primero, escalar con breakpoints
+8. **SIEMPRE validar entradas** → Zod en toda entrada de usuario o API
+9. **SIEMPRE 'use client' explícito** → Server Component por defecto en App Router
+10. **SIEMPRE crear entry en AMBOS idiomas** → es.json y en.json al mismo tiempo
